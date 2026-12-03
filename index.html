@@ -7,45 +7,31 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --pink-main: #db2777;
-            --pink-dark: #881337;
-            --text-dark: #4c0519;
-            --pink-grad: linear-gradient(90deg, #ec4899, #f43f5e);
-            --bg-grad: linear-gradient(160deg, #ffe4ef 0%, #fff5f9 50%, #fff9fc 100%);
-            --border-soft: #fbcfe8;
-        }
-
         * { box-sizing: border-box; }
-
         body {
             margin: 0;
             font-family: 'Tajawal', sans-serif;
-            background: var(--bg-grad);
-            color: var(--text-dark);
+            background: linear-gradient(160deg, #ffe4ef 0%, #fff5f9 50%, #fff9fc 100%);
+            color: #4c0519;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
         }
-
         .container {
             width: 100%;
-            max-width: 1220px;
+            max-width: 1200px;
             margin: 0 auto;
             padding: 0 16px;
         }
-
         header {
             position: sticky;
             top: 0;
-            z-index: 40;
+            z-index: 30;
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid var(--border-soft);
-            box-shadow: 0 4px 18px rgba(244, 114, 182, 0.14);
+            border-bottom: 1px solid #fbcfe8;
+            box-shadow: 0 4px 16px rgba(244, 114, 182, 0.12);
         }
-
         .header-inner {
             display: flex;
             flex-wrap: wrap;
@@ -54,82 +40,44 @@
             gap: 14px;
             padding: 12px 16px;
         }
-
-        .brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-        }
-
         .brand-title {
             margin: 0;
             font-size: 22px;
             font-weight: 800;
-            color: var(--pink-main);
+            color: #db2777;
         }
-
-        .brand-sub {
-            font-size: 12px;
-            color: var(--pink-dark);
-            font-weight: 700;
-        }
-
-        .search-box {
-            flex: 1 1 280px;
-            max-width: 420px;
-        }
-
         .search-input {
             width: 100%;
-            padding: 10px 18px;
+            max-width: 380px;
+            padding: 10px 16px;
             border-radius: 999px;
             border: 1.5px solid #f9a8d4;
             background: #fdf2f8;
-            color: var(--text-dark);
+            color: #4c0519;
             font-family: inherit;
             font-size: 14px;
             outline: none;
         }
-
         .hero {
-            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            background: #fce7f3;
             text-align: center;
-            padding: 26px 16px;
+            padding: 24px 16px;
             border-bottom-left-radius: 32px;
             border-bottom-right-radius: 32px;
-            border-bottom: 1px solid #f9a8d4;
         }
-
-        .hero h2 {
-            margin: 0 0 6px;
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--pink-dark);
-        }
-
-        .hero p {
-            margin: 0;
-            font-size: 14px;
-            color: #9d174d;
-            font-weight: 500;
-        }
-
         .cats-section {
-            padding: 20px 0 8px;
+            padding: 18px 0 8px;
         }
-
         .main-cats {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
             gap: 9px;
         }
-
         .cat-btn {
             border: 1.5px solid #f9a8d4;
             background: #fff;
-            color: var(--pink-dark);
+            color: #881337;
             padding: 9px 16px;
             border-radius: 999px;
             font-family: inherit;
@@ -137,43 +85,29 @@
             font-weight: 700;
             cursor: pointer;
         }
-
         .cat-btn.active {
-            background: var(--pink-grad);
+            background: linear-gradient(90deg, #ec4899, #f43f5e);
             color: #fff;
             border-color: transparent;
         }
-
         .sub-drawer {
             margin: 16px auto 0;
-            max-width: 980px;
+            max-width: 920px;
             background: #fff;
             border: 2px solid #f9a8d4;
             border-radius: 24px;
-            padding: 16px 18px;
+            padding: 16px;
         }
-
-        .sub-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #fdf2f8;
-        }
-
         .sub-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
             gap: 10px;
             margin-top: 12px;
         }
-
         .sub-card-btn {
             background: #fdf2f8;
-            color: var(--pink-dark);
-            border: 1.5px solid var(--border-soft);
+            color: #881337;
+            border: 1.5px solid #fbcfe8;
             border-radius: 16px;
             padding: 10px 12px;
             font-family: inherit;
@@ -181,43 +115,34 @@
             font-weight: 700;
             cursor: pointer;
         }
-
         .sub-card-btn.active {
-            background: var(--pink-grad);
+            background: linear-gradient(90deg, #ec4899, #f43f5e);
             color: #fff;
             border-color: transparent;
         }
-
         main {
             flex: 1;
-            padding: 14px 0 38px;
+            padding: 16px 0 36px;
         }
-
-        .meta-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 16px;
+        .status-wrap {
+            text-align: center;
+            margin-bottom: 14px;
         }
-
-        .status-pill, .count-pill {
+        .status-bar {
+            display: inline-block;
             font-size: 12px;
-            color: var(--pink-dark);
+            color: #881337;
             background: #fff;
-            border: 1px solid var(--border-soft);
+            border: 1px solid #fbcfe8;
             border-radius: 999px;
             padding: 6px 14px;
             font-weight: 700;
         }
-
         .products-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
             gap: 20px;
         }
-
         .product-card {
             background: #fff;
             border: 1.5px solid #fce7f3;
@@ -226,35 +151,29 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 6px 18px rgba(244, 114, 182, 0.08);
         }
-
         .img-wrap {
             position: relative;
-            height: 220px;
+            height: 215px;
             background: #fdf2f8;
-            cursor: pointer;
         }
-
         .img-wrap img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
         }
-
         .tag-right {
             position: absolute;
             top: 10px;
             right: 10px;
             background: rgba(255, 255, 255, 0.95);
-            color: var(--pink-main);
+            color: #db2777;
             font-size: 11px;
             font-weight: 800;
             padding: 4px 10px;
             border-radius: 999px;
         }
-
         .tag-left {
             position: absolute;
             top: 10px;
@@ -265,22 +184,16 @@
             font-weight: 800;
             padding: 4px 10px;
             border-radius: 999px;
-            border: 1px solid #fbcfe8;
         }
-
         .card-body {
             padding: 14px 16px 10px;
         }
-
         .product-title {
             margin: 0 0 10px;
             font-size: 15px;
             font-weight: 800;
-            color: var(--text-dark);
-            line-height: 1.45;
-            cursor: pointer;
+            color: #4c0519;
         }
-
         .price-row {
             display: flex;
             align-items: center;
@@ -288,196 +201,50 @@
             padding-top: 8px;
             border-top: 1px solid #fdf2f8;
         }
-
         .price-val {
             font-size: 17px;
             font-weight: 800;
-            color: var(--pink-main);
+            color: #db2777;
         }
-
         .card-footer {
             padding: 0 16px 16px;
-            display: flex;
-            gap: 8px;
         }
-
         .buy-btn {
-            flex: 1;
+            display: block;
+            width: 100%;
             text-align: center;
             text-decoration: none;
-            background: var(--pink-grad);
+            background: linear-gradient(90deg, #ec4899, #f43f5e);
             color: #fff;
             font-weight: 800;
             font-size: 13px;
             padding: 11px 14px;
             border-radius: 999px;
         }
-
-        .quick-btn {
-            border: 1.5px solid #f9a8d4;
-            background: #fdf2f8;
-            color: var(--pink-dark);
-            font-family: inherit;
-            font-weight: 800;
-            font-size: 12px;
-            padding: 10px 12px;
-            border-radius: 999px;
-            cursor: pointer;
-        }
-
         .empty-box {
             text-align: center;
-            padding: 38px 20px;
-            max-width: 440px;
-            margin: 18px auto;
+            padding: 36px 20px;
+            max-width: 420px;
+            margin: 16px auto;
             background: #fff;
-            border: 1.5px solid var(--border-soft);
+            border: 1.5px solid #fbcfe8;
             border-radius: 24px;
         }
-
-        footer {
-            background: linear-gradient(135deg, #881337 0%, #4c0519 100%);
-            color: #ffe4ef;
-            padding: 28px 16px;
-            margin-top: auto;
-        }
-
-        .footer-inner {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-
-        .footer-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .footer-link-btn {
-            background: rgba(255, 255, 255, 0.12);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 8px 14px;
-            border-radius: 999px;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 60;
-            background: rgba(76, 5, 25, 0.55);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        .modal-card {
-            background: #fff;
-            color: var(--text-dark);
-            border: 2px solid #f9a8d4;
-            border-radius: 26px;
-            max-width: 620px;
-            width: 100%;
-            max-height: 86vh;
-            overflow-y: auto;
-            padding: 22px;
-        }
-
-        .modal-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #fbcfe8;
-            margin-bottom: 14px;
-        }
-
-        .modal-title {
-            margin: 0;
-            font-size: 19px;
-            font-weight: 800;
-            color: var(--pink-main);
-        }
-
-        .close-btn {
-            border: none;
-            background: #fdf2f8;
-            color: var(--pink-dark);
-            width: 34px;
-            height: 34px;
-            border-radius: 999px;
-            font-size: 18px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .modal-body p, .modal-body ul {
-            margin: 0 0 12px;
-            line-height: 1.75;
-            font-size: 14px;
-        }
-
-        .modal-body ul {
-            padding-right: 20px;
-        }
-
-        .qv-img {
-            width: 100%;
-            max-height: 290px;
-            object-fit: cover;
-            border-radius: 18px;
-            background: #fdf2f8;
-            margin-bottom: 14px;
-        }
-
-        .qv-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .qv-badge {
-            background: #fdf2f8;
-            border: 1px solid #fbcfe8;
-            color: var(--pink-dark);
-            font-size: 12px;
-            font-weight: 700;
-            padding: 4px 12px;
-            border-radius: 999px;
-        }
-
         .hidden { display: none !important; }
     </style>
 </head>
 <body>
     <header>
         <div class="container header-inner">
-            <div class="brand-wrap" onclick="resetAllFilters()">
-                <div>
-                    <h1 class="brand-title">أناقة سيدة 🧸💗</h1>
-                    <div class="brand-sub">عالم مشتريات البنات ودلعك</div>
-                </div>
-            </div>
-            <div class="search-box">
-                <input type="text" id="searchInput" oninput="filterProducts()" class="search-input" placeholder="ابحثي عن منتج، قسم، أو صنف فرعي...">
-            </div>
+            <h1 class="brand-title">أناقة سيدة 🧸💗</h1>
+            <input type="text" id="searchInput" onkeyup="filterProducts()" class="search-input" placeholder="ابحثي عن منتج أو قسم...">
         </div>
     </header>
 
     <section class="hero">
         <div class="container">
-            <h2>اختيارات مختارة بعناية لكل ما يهمك</h2>
-            <p>اختاري القسم الرئيسي ثم الصنف الفرعي لاستعراض المنتجات والأسعار بسهولة</p>
+            <h2>عالم مشتريات البنات ودلعك</h2>
+            <p>اختاري القسم الرئيسي ثم الفرع لعرض المنتجات</p>
         </div>
     </section>
 
@@ -495,8 +262,280 @@
             </div>
 
             <div id="subCategoryDrawer" class="sub-drawer hidden">
-                <div class="sub-header">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <div>
                         <strong id="currentMainTitle">القسم</strong>
                         <span>←</span>
-                        <span id="currentSubTitle">الصنف الفرعي: الكل</span>
+                        <span id="currentSubTitle">الفرع الحالي: الكل</span>
+                    </div>
+                    <button type="button" onclick="resetAllFilters()" class="cat-btn">الرجوع للكل</button>
+                </div>
+                <div id="subCategoryGrid" class="sub-grid"></div>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <div class="container">
+            <div class="status-wrap">
+                <div id="dataSourceStatus" class="status-bar">جاري الاتصال بـ Google Sheets...</div>
+            </div>
+            <div id="productsGrid" class="products-grid"></div>
+            <div id="noResults" class="empty-box hidden">مفيش منتجات مطابقة حالياً.</div>
+        </div>
+    </main>
+
+    <script>
+        const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQYzlim5d6vAlTI3vhJetvGclzYmX9H2rvHYeMawp9ew38CnKpCFHyCsvvyTApof-BE1NPBGayBQXeB/pub?gid=0&single=true&output=csv";
+
+        const categoryTree = {
+            lingerie: {
+                title: "لبس لانجيري",
+                aliases: ["lingerie", "لانجيري", "لبس لانجيري", "ملابس داخلية"],
+                subs: [
+                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
+                    { key: "sets", name: "أطقم لانجيري", aliases: ["sets", "أطقم", "اطقم", "أطقم لانجيري"] },
+                    { key: "babydoll", name: "بيبي دول ودانتيل", aliases: ["babydoll", "بيبي دول", "دانتيل", "بيبي دول ودانتيل"] },
+                    { key: "sleepwear", name: "ملابس نوم وستان", aliases: ["sleepwear", "نوم", "ستان", "ملابس نوم"] },
+                    { key: "robes_pajamas", name: "بيجامات وروب", aliases: ["robes_pajamas", "بيجامات", "روب"] }
+                ]
+            },
+            accessories: {
+                title: "إكسسوارات",
+                aliases: ["accessories", "إكسسوارات", "اكسسوارات", "اكسسورات"],
+                subs: [
+                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
+                    { key: "silver", name: "فضة", aliases: ["silver", "فضة", "فضه"] },
+                    { key: "gold_plated_chinese", name: "فضة دهب صيني", aliases: ["gold_plated_chinese", "فضة دهب صيني", "فضه دهب صيني", "دهب صيني", "ذهب صيني"] }
+                ]
+            },
+            makeup: {
+                title: "مستحضرات تجميل",
+                aliases: ["makeup", "مكياج", "مستحضرات تجميل", "ميك اب"],
+                subs: [
+                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
+                    { key: "lips_eyes", name: "روج ومسكرا وأيلاينر", aliases: ["lips_eyes", "روج", "مسكرا", "أيلاينر", "روج ومسكرا وأيلاينر"] }
+                ]
+            },
+            care: {
+                title: "عناية بالبشرة والشعر",
+                aliases: ["care", "عناية", "عناية بالبشرة والشعر"],
+                subs: [
+                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
+                    { key: "creams", name: "كريمات", aliases: ["creams", "كريمات", "كريم"] },
+                    { key: "shampoos", name: "شامبوهات", aliases: ["shampoos", "شامبوهات", "شامبو"] }
+                ]
+            },
+            perfumes: {
+                title: "عطور ومعطرات",
+                aliases: ["perfumes", "عطور", "عطور ومعطرات"],
+                subs: [
+                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
+                    { key: "perfume_bottles", name: "برفانات وعطور", aliases: ["perfume_bottles", "برفان", "برفانات", "عطر", "برفانات وعطور"] }
+                ]
+            },
+            bags_shoes: {
+                title: "شنط وأحذية",
+                aliases: ["bags_shoes", "شنط", "أحذية", "احذية", "شنط وأحذية"],
+                subs: [
+                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
+                    { key: "handbags", name: "شنط يد وكروس", aliases: ["handbags", "شنط", "شنطة", "كروس", "شنط يد وكروس"] }
+                ]
+            },
+            detergents: {
+                title: "منظفات وعناية منزلية",
+                aliases: ["detergents", "منظفات", "منظفات وعناية منزلية"],
+                subs: [
+                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
+                    { key: "surface_cleaners", name: "منظفات ومطهرات", aliases: ["surface_cleaners", "منظفات", "مطهر", "مطهرات", "منظفات ومطهرات"] }
+                ]
+            }
+        };
+
+        let allProducts = [];
+        let currentMainCategory = "all";
+        let currentSubCategory = "all";
+        let currentSubName = "الكل";
+
+        function normalizeText(v) {
+            return (v || "").toString().trim().toLowerCase();
+        }
+
+        function escapeAttr(v) {
+            return (v || "").toString()
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function getField(row, names) {
+            for (const n of names) {
+                if (row[n] !== undefined && row[n] !== null && row[n].toString().trim() !== "") {
+                    return row[n].toString().trim();
+                }
+            }
+            return "";
+        }
+
+        function setStatus(msg) {
+            const el = document.getElementById("dataSourceStatus");
+            if (el) el.textContent = msg;
+        }
+
+        function loadFromGoogleSheet() {
+            setStatus("جاري سحب البيانات من Google Sheets...");
+
+            Papa.parse(GOOGLE_SHEET_CSV_URL, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    const rows = (results && Array.isArray(results.data)) ? results.data : [];
+                    const valid = rows.filter(r => getField(r, ["title", "Title"]) !== "");
+                    allProducts = valid;
+                    setStatus("متصل بـ Google Sheets — عدد المنتجات المقروءة: " + valid.length);
+                    filterProducts();
+                },
+                error: function(err) {
+                    console.error("Error fetching Google Sheet CSV:", err);
+                    setStatus("تعذر قراءة Google Sheets (تأكد من صلاحيات النشر كـ CSV).");
+                    renderProducts([]);
+                }
+            });
+        }
+
+        function selectMainCategory(cat) {
+            currentMainCategory = cat;
+            currentSubCategory = "all";
+            currentSubName = "الكل";
+
+            document.querySelectorAll(".cat-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-cat") === cat);
+            });
+
+            const drawer = document.getElementById("subCategoryDrawer");
+            const grid = document.getElementById("subCategoryGrid");
+
+            if (cat === "all" || !categoryTree[cat]) {
+                drawer.classList.add("hidden");
+                grid.innerHTML = "";
+                filterProducts();
+                return;
+            }
+
+            const item = categoryTree[cat];
+            drawer.classList.remove("hidden");
+            document.getElementById("currentMainTitle").textContent = item.title;
+            document.getElementById("currentSubTitle").textContent = "الفرع الحالي: " + currentSubName;
+            grid.innerHTML = "";
+
+            item.subs.forEach(sub => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "sub-card-btn" + (sub.key === currentSubCategory ? " active" : "");
+                btn.textContent = sub.name;
+                btn.onclick = function() {
+                    currentSubCategory = sub.key;
+                    currentSubName = sub.name;
+                    selectMainCategory(cat);
+                };
+                grid.appendChild(btn);
+            });
+
+            filterProducts();
+        }
+
+        function resetAllFilters() {
+            document.getElementById("searchInput").value = "";
+            selectMainCategory("all");
+        }
+
+        function matchesMain(p) {
+            if (currentMainCategory === "all") return true;
+            const cat = normalizeText(getField(p, ["category"]));
+            const catName = normalizeText(getField(p, ["categoryName"]));
+            const info = categoryTree[currentMainCategory];
+            if (!info) return true;
+            return info.aliases.some(a => {
+                const na = normalizeText(a);
+                return cat === na || catName === na || catName.includes(na);
+            });
+        }
+
+        function matchesSub(p) {
+            if (currentSubCategory === "all") return true;
+            const sub = normalizeText(getField(p, ["subcategory"]));
+            const subName = normalizeText(getField(p, ["subcategoryName", "subcategoryNan"]));
+            const info = categoryTree[currentMainCategory];
+            if (!info) return true;
+            const subObj = info.subs.find(s => s.key === currentSubCategory);
+            if (!subObj) return sub === normalizeText(currentSubCategory);
+            return subObj.aliases.some(a => {
+                const na = normalizeText(a);
+                return sub === na || subName === na || subName.includes(na);
+            });
+        }
+
+        function renderProducts(items) {
+            const grid = document.getElementById("productsGrid");
+            const noRes = document.getElementById("noResults");
+            grid.innerHTML = "";
+
+            if (!items || items.length === 0) {
+                noRes.classList.remove("hidden");
+                return;
+            }
+            noRes.classList.add("hidden");
+
+            items.forEach(p => {
+                const title = getField(p, ["title", "Title"]);
+                const catName = getField(p, ["categoryName"]);
+                const subName = getField(p, ["subcategoryName", "subcategoryNan"]);
+                const price = getField(p, ["price"]);
+                const store = getField(p, ["storeLabel", "store"]) || "متوفر";
+                const img = getField(p, ["Image", "image"]) || "https://via.placeholder.com/400x400/ffe4ef/db2777?text=Lady+Elegance";
+                const url = getField(p, ["affiliateUrl"]) || "#";
+                const tag = subName ? catName + " • " + subName : catName;
+
+                grid.insertAdjacentHTML("beforeend",
+                    '<div class="product-card">' +
+                        '<div>' +
+                            '<div class="img-wrap">' +
+                                '<img src="' + escapeAttr(img) + '" alt="' + escapeAttr(title) + '" onerror="this.onerror=null;this.src=\'https://via.placeholder.com/400x400/ffe4ef/db2777?text=Lady+Elegance\'">' +
+                                '<span class="tag-right">' + escapeAttr(tag) + '</span>' +
+                                '<span class="tag-left">' + escapeAttr(store) + '</span>' +
+                            '</div>' +
+                            '<div class="card-body">' +
+                                '<h3 class="product-title">' + escapeAttr(title) + '</h3>' +
+                                '<div class="price-row">' +
+                                    '<span>السعر:</span>' +
+                                    '<span class="price-val">' + escapeAttr(price) + '</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="card-footer">' +
+                            '<a href="' + escapeAttr(url) + '" target="_blank" rel="nofollow sponsored noopener" class="buy-btn">اطلبيه الآن</a>' +
+                        '</div>' +
+                    '</div>'
+                );
+            });
+        }
+
+        function filterProducts() {
+            const q = normalizeText(document.getElementById("searchInput").value);
+            const filtered = allProducts.filter(p => {
+                const title = normalizeText(getField(p, ["title", "Title"]));
+                if (!title) return false;
+                const catName = normalizeText(getField(p, ["categoryName"]));
+                const subName = normalizeText(getField(p, ["subcategoryName", "subcategoryNan"]));
+                const okSearch = !q || title.includes(q) || catName.includes(q) || subName.includes(q);
+                return matchesMain(p) && matchesSub(p) && okSearch;
+            });
+            renderProducts(filtered);
+        }
+
+        document.addEventListener("DOMContentLoaded", loadFromGoogleSheet);
+    </script>
+</body>
+</html>
