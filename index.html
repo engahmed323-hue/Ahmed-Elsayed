@@ -352,7 +352,7 @@
             padding: 4px 10px;
             border-radius: 999px;
         }
-        .card-body {
+        .card- {
             padding: 14px 16px 10px;
         }
         .product-title {
@@ -471,7 +471,7 @@
         .hidden { display: none !important; }
     </style>
 </head>
-<body>
+<>
 
     <!-- قلوب ودباديب ناعمة في الخلفية -->
     <div class="bg-decor">
@@ -654,7 +654,7 @@
                 subs: [
                     { key: "all", name: "الكل 🩷", icon: "🩷", aliases: ["all", "الكل"] },
                     { key: "perfume_bottles", name: "برفانات وعطور ♡", icon: "♡", aliases: ["perfume_bottles", "برفان", "برفانات", "عطر"] },
-                    { key: "body_hair_mists", name: "معطرات جسم وشعر 💗", icon: "💗", aliases: ["body_hair_mists", "معطر", "معطرات", "بودي ميست", "هير ميست"] },
+                    { key: "_hair_mists", name: "معطرات جسم وشعر 💗", icon: "💗", aliases: ["_hair_mists", "معطر", "معطرات", "بودي ميست", "هير ميست"] },
                     { key: "musk_makhmarriya", name: "مخمريات ومسك 🧸", icon: "🧸", aliases: ["musk_makhmarriya", "مخمريات", "مخمريه", "مسك"] }
                 ]
             },
@@ -939,7 +939,7 @@
                                 '<span class="tag-right">♡ ' + tagText + '</span>' +
                                 '<span class="tag-left">🧸 ' + (product.storeLabel || product.store || 'متوفر') + '</span>' +
                             '</div>' +
-                            '<div class="card-body">' +
+                            '<div class="card-">' +
                                 '<h3 class="product-title">' + product.title + '</h3>' +
                                 '<div class="price-row">' +
                                     '<span class="price-label">السعر 🩷:</span>' +
@@ -1249,9 +1249,29 @@
     }
 
     function parsePrice(str) {
-        const cleaned = (str || "").toString().replace(/[^\d.]/g, "");
+        if (!str) return 0;
+        const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+        const easternDigits = "۰۱۲۳۴۵۶۷۸۹";
+        let normalized = str.toString().trim();
+
+        for (let i = 0; i < 10; i++) {
+            normalized = normalized.replace(new RegExp(arabicDigits[i], "g"), i);
+            normalized = normalized.replace(new RegExp(easternDigits[i], "g"), i);
+        }
+
+        // إزالة فواصل الآلاف بدون الإضرار بالكسور العشرية
+        normalized = normalized.replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
+        normalized = normalized.replace(/(\d)\.(?=\d{3}(\D|$))/g, "$1");
+        normalized = normalized.replace(/,/g, ".");
+
+        const cleaned = normalized.replace(/[^\d.]/g, "");
         const num = parseFloat(cleaned);
         return isNaN(num) ? 0 : num;
+    }
+
+    function formatMoney(num) {
+        const rounded = Math.round(num * 100) / 100;
+        return (Number.isInteger(rounded) ? rounded : rounded.toFixed(2)) + " ج.م";
     }
 
     function updateBadge() {
@@ -1342,7 +1362,7 @@
             total += sub;
             lines.push((i + 1) + "- " + item.title + " | الكمية: " + item.qty + " | السعر: " + item.price);
         });
-        if (total > 0) lines.push("", "الإجمالي التقريبي: " + total + " ج.م");
+        if (total > 0) lines.push("", "الإجمالي التقريبي: " + formatMoney(total));
         const msg = encodeURIComponent(lines.join("\n"));
         window.open("https://wa.me/" + targetPhone + "?text=" + msg, "_blank");
     };
@@ -1380,7 +1400,7 @@
             `;
         }).join("");
 
-        totalEl.textContent = total + " ج.م";
+        totalEl.textContent = formatMoney(total);
     }
 
     const gridEl = document.getElementById("productsGrid");
