@@ -124,19 +124,20 @@
             flex: 1;
             padding: 16px 0 36px;
         }
-        .status-wrap {
-            text-align: center;
-            margin-bottom: 14px;
-        }
         .status-bar {
-            display: inline-block;
+            text-align: center;
             font-size: 12px;
             color: #881337;
             background: #fff;
             border: 1px solid #fbcfe8;
             border-radius: 999px;
             padding: 6px 14px;
+            display: inline-block;
+            margin: 0 auto 14px;
             font-weight: 700;
+        }
+        .status-wrap {
+            text-align: center;
         }
         .products-grid {
             display: grid;
@@ -286,7 +287,7 @@
     </main>
 
     <script>
-        const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRA_BR28pl4ymzNuKbqRmOyAtkTAYADjesX21zrqacs1DQNKG81vyPiVkzvOVSmDWPvusXET9l_vyuk/pub?gid=0&single=true&output=csv";
+        const BASE_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQYzlim5d6vAlTI3vhJetvGclzYmX9H2rvHYeMawp9ew38CnKpCFHyCsvvyTApof-BE1NPBGayBQXeB/pub?gid=0&single=true&output=csv";
 
         const categoryTree = {
             lingerie: {
@@ -384,9 +385,10 @@
         }
 
         function loadFromGoogleSheet() {
-            setStatus("جاري سحب البيانات من Google Sheets...");
+            const freshUrl = BASE_CSV_URL + "&_ts=" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+            setStatus("جاري سحب أحدث نسخة من Google Sheets...");
 
-            Papa.parse(GOOGLE_SHEET_CSV_URL, {
+            Papa.parse(freshUrl, {
                 download: true,
                 header: true,
                 skipEmptyLines: true,
@@ -399,7 +401,7 @@
                 },
                 error: function(err) {
                     console.error("Error fetching Google Sheet CSV:", err);
-                    setStatus("تعذر قراءة Google Sheets (تأكد من صلاحيات النشر كـ CSV).");
+                    setStatus("تعذر قراءة Google Sheets حالياً، تأكد من نشر الشيت كـ CSV.");
                     renderProducts([]);
                 }
             });
