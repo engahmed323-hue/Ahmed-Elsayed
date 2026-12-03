@@ -1656,5 +1656,545 @@
 })();
 </script>
 <!-- ==================== نهاية إضافة الأكثر طلباً وترتيب الأسعار المستقلة ==================== -->
+    <!-- ==================== بداية إضافة السلة المستقلة (لا تعدل الكود الأصلي) ==================== -->
+<style>
+    #le-cart-fab {
+        position: fixed;
+        bottom: 22px;
+        left: 22px;
+        z-index: 9998;
+        background: linear-gradient(90deg, #ec4899, #f43f5e);
+        color: #fff;
+        border: 2px solid #fff;
+        border-radius: 999px;
+        padding: 12px 18px;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 10px 25px rgba(219, 39, 119, 0.38);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: transform 0.2s ease;
+    }
+    #le-cart-fab:hover { transform: scale(1.05); }
+    #le-cart-count {
+        background: #fff;
+        color: #db2777;
+        border-radius: 999px;
+        padding: 2px 8px;
+        font-size: 13px;
+        font-weight: 800;
+    }
+    .le-stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 8px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        background: #fdf2f8;
+        color: #9d174d;
+        border: 1px solid #f9a8d4;
+    }
+    .le-stock-badge.le-low {
+        background: #fff1f2;
+        color: #be123c;
+        border-color: #fda4af;
+    }
+    .le-add-cart-btn {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        border: 1.5px solid #f472b6;
+        background: #fdf2f8;
+        color: #be185d;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .le-add-cart-btn:hover {
+        background: #fce7f3;
+        border-color: #db2777;
+    }
+    #le-cart-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(76, 5, 25, 0.6);
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+    #le-cart-modal.le-open { display: flex; }
+    .le-cart-box {
+        background: #fff;
+        border: 2px solid #fbcfe8;
+        border-radius: 28px;
+        width: 100%;
+        max-width: 500px;
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 24px 48px rgba(0,0,0,0.25);
+        font-family: 'Tajawal', sans-serif;
+    }
+    .le-cart-head {
+        padding: 16px 20px;
+        background: #fdf2f8;
+        border-bottom: 1px solid #fbcfe8;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .le-cart-head h3 {
+        margin: 0;
+        color: #db2777;
+        font-size: 18px;
+        font-weight: 800;
+    }
+    .le-cart-close {
+        background: #fff;
+        border: 1px solid #f9a8d4;
+        color: #881337;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .le-cart-body {
+        padding: 16px 20px;
+        overflow-y: auto;
+        flex: 1;
+    }
+    .le-cart-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #fce7f3;
+    }
+    .le-cart-item img {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        object-fit: cover;
+        background: #fdf2f8;
+        flex-shrink: 0;
+    }
+    .le-cart-item-info { flex: 1; min-width: 0; }
+    .le-cart-item-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #4c0519;
+        margin-bottom: 3px;
+    }
+    .le-cart-item-price {
+        font-size: 12px;
+        font-weight: 700;
+        color: #db2777;
+    }
+    .le-qty-controls {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .le-qty-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        border: 1px solid #f9a8d4;
+        background: #fdf2f8;
+        color: #881337;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .le-cart-foot {
+        padding: 14px 20px;
+        background: #fff9fc;
+        border-top: 1px solid #fbcfe8;
+    }
+    .le-total-row {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 800;
+        color: #881337;
+        margin-bottom: 10px;
+        font-size: 15px;
+    }
+    .le-wa-btn {
+        display: block;
+        width: 100%;
+        padding: 11px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #16a34a, #22c55e);
+        color: #fff;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        margin-bottom: 8px;
+    }
+    .le-wa-choice-box {
+        display: none;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .le-wa-choice-box.le-show {
+        display: flex;
+    }
+    .le-wa-num-btn {
+        flex: 1;
+        padding: 9px 10px;
+        border: 1.5px solid #16a34a;
+        border-radius: 999px;
+        background: #f0fdf4;
+        color: #15803d;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .le-wa-num-btn:hover {
+        background: #16a34a;
+        color: #fff;
+    }
+    .le-clear-btn {
+        display: block;
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #fecdd3;
+        border-radius: 999px;
+        background: #fff1f2;
+        color: #be123c;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+</style>
+
+<!-- زر السلة العائم -->
+<button type="button" id="le-cart-fab" onclick="leOpenCart()">
+    <span>🛍️ سلتي</span>
+    <span id="le-cart-count">0</span>
+</button>
+
+<!-- نافذة السلة -->
+<div id="le-cart-modal" onclick="if(event.target===this) leCloseCart()">
+    <div class="le-cart-box">
+        <div class="le-cart-head">
+            <h3>🛍️ سلة مشترياتك</h3>
+            <button type="button" class="le-cart-close" onclick="leCloseCart()">✕</button>
+        </div>
+        <div class="le-cart-body" id="le-cart-items"></div>
+        <div class="le-cart-foot" id="le-cart-footer">
+            <div class="le-total-row">
+                <span>الإجمالي التقريبي:</span>
+                <span id="le-cart-total">0 ج.م</span>
+            </div>
+            <button type="button" class="le-wa-btn" onclick="leToggleWhatsAppChoices()">إرسال الطلب عبر واتساب 💬</button>
+            <div id="le-wa-choices" class="le-wa-choice-box">
+                <button type="button" class="le-wa-num-btn" onclick="leSendToWhatsApp('201142892024')">واتساب 1: 01142892024</button>
+                <button type="button" class="le-wa-num-btn" onclick="leSendToWhatsApp('201114181898')">واتساب 2: 01114181898</button>
+            </div>
+            <button type="button" class="le-clear-btn" onclick="leClearCart()">إفراغ السلة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const WHATSAPP_NUMBERS = ["201142892024", "201114181898"];
+    const STORAGE_KEY = "anaqati_cart_v1";
+
+    let cart = [];
+    let sheetTypeMap = {};
+    let sheetStockMap = {};
+
+    try {
+        cart = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch (e) {
+        cart = [];
+    }
+
+    function saveCart() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
+        updateBadge();
+    }
+
+    function normalizeDigits(str) {
+        if (!str) return "";
+        const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+        const easternDigits = "۰۱۲۳۴۵۶۷۸۹";
+        let s = str.toString().trim();
+        for (let i = 0; i < 10; i++) {
+            s = s.replace(new RegExp(arabicDigits[i], "g"), i);
+            s = s.replace(new RegExp(easternDigits[i], "g"), i);
+        }
+        return s;
+    }
+
+    function parsePrice(str) {
+        if (!str) return 0;
+        let normalized = normalizeDigits(str);
+        normalized = normalized.replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
+        normalized = normalized.replace(/(\d)\.(?=\d{3}(\D|$))/g, "$1");
+        normalized = normalized.replace(/,/g, ".");
+        const cleaned = normalized.replace(/[^\d.]/g, "");
+        const num = parseFloat(cleaned);
+        return isNaN(num) ? 0 : num;
+    }
+
+    function formatMoney(num) {
+        const rounded = Math.round(num * 100) / 100;
+        return (Number.isInteger(rounded) ? rounded : rounded.toFixed(2)) + " ج.م";
+    }
+
+    function updateBadge() {
+        const countEl = document.getElementById("le-cart-count");
+        if (!countEl) return;
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        countEl.textContent = totalQty;
+    }
+
+    function addToCart(item) {
+        const existing = cart.find(x => x.title === item.title && x.price === item.price);
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            cart.push({ ...item, qty: 1 });
+        }
+        saveCart();
+    }
+
+    function isOwnProductCard(title, url) {
+        const mapped = (sheetTypeMap[title] || "").toLowerCase();
+        if (mapped === "own" || mapped === "خاص" || mapped === "mine" || mapped === "private") {
+            return true;
+        }
+        if (mapped === "affiliate" || mapped === "أفلييت" || mapped === "افلييت") {
+            return false;
+        }
+        const cleanHref = (url || "").toString().trim();
+        return cleanHref === "" || cleanHref === "#" || cleanHref.endsWith("#");
+    }
+
+    function buildStockNotice(title) {
+        const rawStock = normalizeDigits(sheetStockMap[title] || "");
+        const numMatch = rawStock.match(/\d+/);
+        const qty = numMatch ? parseInt(numMatch[0], 10) : null;
+
+        if (qty !== null) {
+            return {
+                text: "متاح في المخزن " + qty + " قطعة",
+                low: qty <= 3
+            };
+        }
+
+        if (rawStock) {
+            return {
+                text: "متاح في المخزن " + rawStock + " قطعة",
+                low: false
+            };
+        }
+
+        return {
+            text: "متاح في المخزن",
+            low: false
+        };
+    }
+
+    function syncCartButtonsWithProductType() {
+        const cards = document.querySelectorAll("#productsGrid .product-card");
+        cards.forEach(card => {
+            const footer = card.querySelector(".card-footer");
+            if (!footer) return;
+
+            const titleEl = card.querySelector(".product-title");
+            const priceEl = card.querySelector(".price-val");
+            const imgEl = card.querySelector(".img-wrap img");
+            const linkEl = card.querySelector(".buy-btn");
+
+            const title = titleEl ? titleEl.textContent.trim() : "منتج";
+            const price = priceEl ? priceEl.textContent.trim() : "";
+            const img = imgEl ? imgEl.src : "";
+            const url = linkEl ? linkEl.getAttribute("href") || "#" : "#";
+
+            const allowCart = isOwnProductCard(title, url);
+            const existingBtn = footer.querySelector(".le-add-cart-btn");
+            const existingStock = footer.querySelector(".le-stock-badge");
+
+            if (!allowCart) {
+                if (existingBtn) existingBtn.remove();
+                if (existingStock) existingStock.remove();
+                return;
+            }
+
+            const noticeInfo = buildStockNotice(title);
+            let stockBadge = existingStock;
+            if (!stockBadge) {
+                stockBadge = document.createElement("div");
+                stockBadge.className = "le-stock-badge";
+                footer.insertBefore(stockBadge, footer.firstChild);
+            }
+            stockBadge.textContent = "📦 " + noticeInfo.text;
+            stockBadge.classList.toggle("le-low", noticeInfo.low);
+
+            if (!existingBtn) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "le-add-cart-btn";
+                btn.textContent = "أضيفي للسلة 🛍️";
+                btn.onclick = function() {
+                    addToCart({ title, price, img, url });
+                    const oldText = btn.textContent;
+                    btn.textContent = "تمت الإضافة ✓";
+                    setTimeout(() => { btn.textContent = oldText; }, 900);
+                };
+                footer.appendChild(btn);
+            }
+        });
+    }
+
+    function loadSheetData() {
+        if (typeof GOOGLE_SHEET_CSV_URL === "undefined" || !GOOGLE_SHEET_CSV_URL || typeof Papa === "undefined") {
+            syncCartButtonsWithProductType();
+            return;
+        }
+        Papa.parse(GOOGLE_SHEET_CSV_URL, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+                if (results && Array.isArray(results.data)) {
+                    const tMap = {};
+                    const sMap = {};
+                    results.data.forEach(row => {
+                        const t = (row.title || row.Title || row.name || row.Name || "").toString().trim();
+                        const rawType = (row.type || row.Type || row.source || row.Source || row.kind || "").toString().trim().toLowerCase();
+                        const rawStock = (row.stock || row.Stock || row.qty || row.Qty || row.quantity || row.Quantity || row["الكمية"] || row["المخزن"] || "").toString().trim();
+                        if (t) {
+                            tMap[t] = rawType;
+                            if (rawStock) sMap[t] = rawStock;
+                        }
+                    });
+                    sheetTypeMap = tMap;
+                    sheetStockMap = sMap;
+                }
+                syncCartButtonsWithProductType();
+            },
+            error: function() {
+                syncCartButtonsWithProductType();
+            }
+        });
+    }
+
+    window.leOpenCart = function() {
+        renderCartModal();
+        document.getElementById("le-cart-modal").classList.add("le-open");
+    };
+
+    window.leCloseCart = function() {
+        const box = document.getElementById("le-wa-choices");
+        if (box) box.classList.remove("le-show");
+        document.getElementById("le-cart-modal").classList.remove("le-open");
+    };
+
+    window.leChangeQty = function(index, delta) {
+        if (!cart[index]) return;
+        cart[index].qty += delta;
+        if (cart[index].qty <= 0) cart.splice(index, 1);
+        saveCart();
+        renderCartModal();
+    };
+
+    window.leClearCart = function() {
+        cart = [];
+        saveCart();
+        renderCartModal();
+    };
+
+    window.leToggleWhatsAppChoices = function() {
+        if (!cart.length) return;
+        const box = document.getElementById("le-wa-choices");
+        if (box) box.classList.toggle("le-show");
+    };
+
+    window.leSendToWhatsApp = function(phone) {
+        if (!cart.length) return;
+        const targetPhone = WHATSAPP_NUMBERS.includes(phone) ? phone : WHATSAPP_NUMBERS[0];
+        let lines = ["أهلاً، حابة أطلب المنتجات دي من متجر أناقتي 🧸💗:", ""];
+        let total = 0;
+        cart.forEach((item, i) => {
+            const sub = parsePrice(item.price) * item.qty;
+            total += sub;
+            lines.push((i + 1) + "- " + item.title + " | الكمية: " + item.qty + " | السعر: " + item.price);
+        });
+        if (total > 0) lines.push("", "الإجمالي التقريبي: " + formatMoney(total));
+        const msg = encodeURIComponent(lines.join("\n"));
+        window.open("https://wa.me/" + targetPhone + "?text=" + msg, "_blank");
+    };
+
+    function renderCartModal() {
+        const body = document.getElementById("le-cart-items");
+        const footer = document.getElementById("le-cart-footer");
+        const totalEl = document.getElementById("le-cart-total");
+        const choiceBox = document.getElementById("le-wa-choices");
+        if (choiceBox) choiceBox.classList.remove("le-show");
+
+        if (!cart.length) {
+            body.innerHTML = '<p style="text-align:center; color:#9f1239; padding:24px 0; font-weight:700;">السلة فاضية حالياً 🧸🩷</p>';
+            footer.style.display = "none";
+            return;
+        }
+
+        footer.style.display = "block";
+        let total = 0;
+        body.innerHTML = cart.map((item, idx) => {
+            total += parsePrice(item.price) * item.qty;
+            return `
+                <div class="le-cart-item">
+                    <img src="${item.img}" alt="">
+                    <div class="le-cart-item-info">
+                        <div class="le-cart-item-title">${item.title}</div>
+                        <div class="le-cart-item-price">${item.price} × ${item.qty}</div>
+                    </div>
+                    <div class="le-qty-controls">
+                        <button type="button" class="le-qty-btn" onclick="leChangeQty(${idx}, -1)">-</button>
+                        <strong>${item.qty}</strong>
+                        <button type="button" class="le-qty-btn" onclick="leChangeQty(${idx}, 1)">+</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        totalEl.textContent = formatMoney(total);
+    }
+
+    const gridEl = document.getElementById("productsGrid");
+    if (gridEl && typeof MutationObserver !== "undefined") {
+        const observer = new MutationObserver(syncCartButtonsWithProductType);
+        observer.observe(gridEl, { childList: true });
+    }
+    loadSheetData();
+    setInterval(syncCartButtonsWithProductType, 800);
+    setInterval(loadSheetData, 15000);
+    updateBadge();
+})();
+</script>
+<!-- ==================== نهاية إضافة السلة المستقلة ==================== -->
 </body>
 </html>
