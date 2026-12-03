@@ -1413,5 +1413,194 @@
 })();
 </script>
 <!-- ==================== نهاية إضافة السلة المستقلة ==================== -->
+    <!-- ==================== بداية إضافة الأكثر طلباً وترتيب الأسعار المستقلة (لا تعدل الكود الأصلي) ==================== -->
+<style>
+    #le-sort-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 0 auto 18px;
+        max-width: 1200px;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1.5px solid #fbcfe8;
+        border-radius: 999px;
+        box-shadow: 0 6px 18px rgba(244, 114, 182, 0.1);
+        font-family: 'Tajawal', sans-serif;
+    }
+    .le-sort-label {
+        font-size: 12px;
+        font-weight: 800;
+        color: #9d174d;
+        padding: 0 4px;
+    }
+    .le-sort-btn {
+        border: 1.5px solid #f9a8d4;
+        background: #fff;
+        color: #881337;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .le-sort-btn:hover {
+        background: #fce7f3;
+        transform: translateY(-1px);
+    }
+    .le-sort-btn.le-active {
+        background: linear-gradient(90deg, #ec4899, #f43f5e);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+    }
+</style>
+
+<script>
+(function() {
+    const POPULAR_KEY = "anaqati_popular_counts_v1";
+    let currentSort = "default";
+    let popularCounts = {};
+
+    try {
+        popularCounts = JSON.parse(localStorage.getItem(POPULAR_KEY) || "{}");
+    } catch (e) {
+        popularCounts = {};
+    }
+
+    function savePopular() {
+        try { localStorage.setItem(POPULAR_KEY, JSON.stringify(popularCounts)); } catch (e) {}
+    }
+
+    function parsePriceNum(str) {
+        if (!str) return 0;
+        const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+        const easternDigits = "۰۱۲۳۴۵۶۷۸۹";
+        let normalized = str.toString().trim();
+
+        for (let i = 0; i < 10; i++) {
+            normalized = normalized.replace(new RegExp(arabicDigits[i], "g"), i);
+            normalized = normalized.replace(new RegExp(easternDigits[i], "g"), i);
+        }
+
+        normalized = normalized.replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
+        normalized = normalized.replace(/(\d)\.(?=\d{3}(\D|$))/g, "$1");
+        normalized = normalized.replace(/,/g, ".");
+
+        const cleaned = normalized.replace(/[^\d.]/g, "");
+        const num = parseFloat(cleaned);
+        return isNaN(num) ? 0 : num;
+    }
+
+    function getCardTitle(card) {
+        const el = card.querySelector(".product-title");
+        return el ? el.textContent.trim() : "";
+    }
+
+    function getCardPrice(card) {
+        const el = card.querySelector(".price-val");
+        return parsePriceNum(el ? el.textContent : "0");
+    }
+
+    function ensureSortBar() {
+        const grid = document.getElementById("productsGrid");
+        if (!grid || !grid.parentNode) return null;
+
+        let bar = document.getElementById("le-sort-bar");
+        if (!bar) {
+            bar = document.createElement("div");
+            bar.id = "le-sort-bar";
+            bar.innerHTML = `
+                <span class="le-sort-label">ترتيب وفلترة:</span>
+                <button type="button" class="le-sort-btn le-active" data-sort="default">الافتراضي</button>
+                <button type="button" class="le-sort-btn" data-sort="popular">الأكثر طلباً 🔥</button>
+                <button type="button" class="le-sort-btn" data-sort="price-asc">الأقل سعراً ⬆️</button>
+                <button type="button" class="le-sort-btn" data-sort="price-desc">الأعلى سعراً⬇️</button>
+            `;
+
+            bar.querySelectorAll(".le-sort-btn").forEach(btn => {
+                btn.addEventListener("click", function() {
+                    currentSort = btn.getAttribute("data-sort");
+                    bar.querySelectorAll(".le-sort-btn").forEach(b => b.classList.remove("le-active"));
+                    btn.classList.add("le-active");
+                    applySortNow();
+                });
+            });
+
+            grid.parentNode.insertBefore(bar, grid);
+        }
+        return bar;
+    }
+
+    function applySortNow() {
+        const grid = document.getElementById("productsGrid");
+        if (!grid) return;
+
+        const cards = Array.from(grid.querySelectorAll(".product-card"));
+        if (!cards.length) return;
+
+        cards.forEach((card, idx) => {
+            if (!card.dataset.leOrigIdx) {
+                card.dataset.leOrigIdx = String(idx);
+            }
+        });
+
+        let sorted = cards.slice();
+
+        if (currentSort === "default") {
+            sorted.sort((a, b) => Number(a.dataset.leOrigIdx) - Number(b.dataset.leOrigIdx));
+        } else if (currentSort === "price-asc") {
+            sorted.sort((a, b) => getCardPrice(a) - getCardPrice(b));
+        } else if (currentSort === "price-desc") {
+            sorted.sort((a, b) => getCardPrice(b) - getCardPrice(a));
+        } else if (currentSort === "popular") {
+            sorted.sort((a, b) => {
+                const ca = popularCounts[getCardTitle(a)] || 0;
+                const cb = popularCounts[getCardTitle(b)] || 0;
+                if (cb !== ca) return cb - ca;
+                return Number(a.dataset.leOrigIdx) - Number(b.dataset.leOrigIdx);
+            });
+        }
+
+        const currentOrder = cards.map(c => c.dataset.leOrigIdx).join(",");
+        const nextOrder = sorted.map(c => c.dataset.leOrigIdx).join(",");
+        if (currentOrder !== nextOrder) {
+            sorted.forEach(card => grid.appendChild(card));
+        }
+    }
+
+    // تتبع نقرات إضافة للسلة أو طلب المنتج لرفع ترتيب الأكثر طلباً تلقائياً
+    document.addEventListener("click", function(e) {
+        const target = e.target.closest(".le-add-cart-btn, .buy-btn");
+        if (!target) return;
+        const card = target.closest(".product-card");
+        if (!card) return;
+        const title = getCardTitle(card);
+        if (!title) return;
+        popularCounts[title] = (popularCounts[title] || 0) + 1;
+        savePopular();
+    });
+
+    const gridEl = document.getElementById("productsGrid");
+    if (gridEl && typeof MutationObserver !== "undefined") {
+        const observer = new MutationObserver(function() {
+            ensureSortBar();
+            if (currentSort !== "default") {
+                applySortNow();
+            }
+        });
+        observer.observe(gridEl, { childList: true });
+    }
+
+    setInterval(function() {
+        ensureSortBar();
+    }, 800);
+})();
+</script>
+<!-- ==================== نهاية إضافة الأكثر طلباً وترتيب الأسعار المستقلة ==================== -->
 </body>
 </html>
