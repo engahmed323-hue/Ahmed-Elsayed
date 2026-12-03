@@ -1181,7 +1181,7 @@
 })();
 </script>
 <!-- ==================== نهاية إضافة الأكثر طلباً وترتيب الأسعار المستقلة ==================== -->
-    <!-- ==================== بداية إضافة السلة المستقلة (لا تعدل الكود الأصلي) ==================== -->
+ <!-- ==================== بداية إضافة السلة المستقلة (لا تعدل الكود الأصلي) ==================== -->
 <style>
     #le-cart-fab {
         position: fixed;
@@ -1246,9 +1246,13 @@
         cursor: pointer;
         transition: all 0.2s ease;
     }
-    .le-add-cart-btn:hover {
+    .le-add-cart-btn:hover:not(:disabled) {
         background: #fce7f3;
         border-color: #db2777;
+    }
+    .le-add-cart-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
     #le-cart-modal {
         position: fixed;
@@ -1458,6 +1462,7 @@
     function saveCart() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
         updateBadge();
+        syncCartButtonsWithProductType();
     }
 
     function normalizeDigits(str) {
@@ -1488,6 +1493,19 @@
         return (Number.isInteger(rounded) ? rounded : rounded.toFixed(2)) + " ج.م";
     }
 
+    function getCartQtyForProduct(title, price) {
+        return cart
+            .filter(item => item.title === title && item.price === price)
+            .reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function getBaseStockNumber(title) {
+        const rawStock = normalizeDigits(sheetStockMap[title] || "");
+        if (!rawStock) return null;
+        const numMatch = rawStock.match(/\d+/);
+        return numMatch ? parseInt(numMatch[0], 10) : null;
+    }
+
     function updateBadge() {
         const countEl = document.getElementById("le-cart-count");
         if (!countEl) return;
@@ -1495,7 +1513,24 @@
         countEl.textContent = totalQty;
     }
 
-    function addToCart(item) {
+    function addToCart(item, btnEl) {
+        const baseQty = getBaseStockNumber(item.title);
+        const currentInCart = getCartQtyForProduct(item.title, item.price);
+
+        if (baseQty !== null && currentInCart >= baseQty) {
+            if (btnEl) {
+                const oldText = btnEl.textContent;
+                btnEl.textContent = "الكمية في المخزن انتهت";
+                setTimeout(() => {
+                    syncCartButtonsWithProductType();
+                    if (btnEl.textContent === "الكمية في المخزن انتهت") {
+                        btnEl.textContent = oldText;
+                    }
+                }, 1100);
+            }
+            return false;
+        }
+
         const existing = cart.find(x => x.title === item.title && x.price === item.price);
         if (existing) {
             existing.qty += 1;
@@ -1503,6 +1538,7 @@
             cart.push({ ...item, qty: 1 });
         }
         saveCart();
+        return true;
     }
 
     function isOwnProductCard(title, url) {
@@ -1517,28 +1553,32 @@
         return cleanHref === "" || cleanHref === "#" || cleanHref.endsWith("#");
     }
 
-    function buildStockNotice(title) {
-        const rawStock = normalizeDigits(sheetStockMap[title] || "");
-        const numMatch = rawStock.match(/\d+/);
-        const qty = numMatch ? parseInt(numMatch[0], 10) : null;
+    function buildStockState(title, price) {
+        const baseQty = getBaseStockNumber(title);
+        const inCart = getCartQtyForProduct(title, price);
 
-        if (qty !== null) {
+        if (baseQty !== null) {
+            const remaining = Math.max(0, baseQty - inCart);
             return {
-                text: "متاح في المخزن " + qty + " قطعة",
-                low: qty <= 3
+                text: "متاح في المخزن " + remaining + " قطعة",
+                low: remaining <= 3,
+                soldOut: remaining <= 0
             };
         }
 
+        const rawStock = normalizeDigits(sheetStockMap[title] || "");
         if (rawStock) {
             return {
                 text: "متاح في المخزن " + rawStock + " قطعة",
-                low: false
+                low: false,
+                soldOut: false
             };
         }
 
         return {
             text: "متاح في المخزن",
-            low: false
+            low: false,
+            soldOut: false
         };
     }
 
@@ -1568,28 +1608,38 @@
                 return;
             }
 
-            const noticeInfo = buildStockNotice(title);
+            const stockInfo = buildStockState(title, price);
+
             let stockBadge = existingStock;
             if (!stockBadge) {
                 stockBadge = document.createElement("div");
                 stockBadge.className = "le-stock-badge";
                 footer.insertBefore(stockBadge, footer.firstChild);
             }
-            stockBadge.textContent = "📦 " + noticeInfo.text;
-            stockBadge.classList.toggle("le-low", noticeInfo.low);
+            stockBadge.textContent = "📦 " + stockInfo.text;
+            stockBadge.classList.toggle("le-low", stockInfo.low);
 
-            if (!existingBtn) {
-                const btn = document.createElement("button");
+            let btn = existingBtn;
+            if (!btn) {
+                btn = document.createElement("button");
                 btn.type = "button";
                 btn.className = "le-add-cart-btn";
-                btn.textContent = "أضيفي للسلة 🛍️";
                 btn.onclick = function() {
-                    addToCart({ title, price, img, url });
-                    const oldText = btn.textContent;
-                    btn.textContent = "تمت الإضافة ✓";
-                    setTimeout(() => { btn.textContent = oldText; }, 900);
+                    const added = addToCart({ title, price, img, url }, btn);
+                    if (added) {
+                        btn.textContent = "تمت الإضافة ✓";
+                        setTimeout(() => { syncCartButtonsWithProductType(); }, 900);
+                    }
                 };
                 footer.appendChild(btn);
+            }
+
+            if (stockInfo.soldOut) {
+                btn.disabled = true;
+                btn.textContent = "نفدت الكمية من المخزن";
+            } else if (btn.textContent !== "تمت الإضافة ✓" && btn.textContent !== "الكمية في المخزن انتهت") {
+                btn.disabled = false;
+                btn.textContent = "أضيفي للسلة 🛍️";
             }
         });
     }
@@ -1640,8 +1690,16 @@
 
     window.leChangeQty = function(index, delta) {
         if (!cart[index]) return;
-        cart[index].qty += delta;
-        if (cart[index].qty <= 0) cart.splice(index, 1);
+        const item = cart[index];
+        if (delta > 0) {
+            const baseQty = getBaseStockNumber(item.title);
+            const inCart = getCartQtyForProduct(item.title, item.price);
+            if (baseQty !== null && inCart >= baseQty) {
+                return;
+            }
+        }
+        item.qty += delta;
+        if (item.qty <= 0) cart.splice(index, 1);
         saveCart();
         renderCartModal();
     };
@@ -1720,6 +1778,7 @@
     updateBadge();
 })();
 </script>
+<!-- ==================== نهاية إضافة السلة المستقلة ==================== -->
 <!-- ==================== نهاية إضافة السلة المستقلة ==================== -->
 </body>
 </html>
