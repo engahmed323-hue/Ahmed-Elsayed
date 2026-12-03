@@ -1181,7 +1181,7 @@
 })();
 </script>
 <!-- ==================== نهاية إضافة الأكثر طلباً وترتيب الأسعار المستقلة ==================== -->
- <!-- ==================== بداية إضافة السلة المستقلة (لا تعدل الكود الأصلي) ==================== -->
+<!-- ==================== بداية إضافة السلة المستقلة (لا تعدل الكود الأصلي) ==================== -->
 <style>
     #le-cart-fab {
         position: fixed;
@@ -1447,9 +1447,12 @@
 <script>
 (function() {
     const WHATSAPP_NUMBERS = ["201142892024", "201114181898"];
+    const APPS_SCRIPT_WEB_APP_URL = "ضع_رابط_Web_App_هنا"; // مثال: https://script.google.com/macros/s/.../exec
     const STORAGE_KEY = "anaqati_cart_v1";
+    const COMMITTED_KEY = "anaqati_committed_deduct_v1";
 
     let cart = [];
+    let committedDeducts = {}; // يحفظ الخصم الدائم بعد إرسال الواتساب حتى لو تم إفراغ السلة
     let sheetTypeMap = {};
     let sheetStockMap = {};
 
@@ -1459,10 +1462,20 @@
         cart = [];
     }
 
+    try {
+        committedDeducts = JSON.parse(localStorage.getItem(COMMITTED_KEY) || "{}");
+    } catch (e) {
+        committedDeducts = {};
+    }
+
     function saveCart() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
         updateBadge();
         syncCartButtonsWithProductType();
+    }
+
+    function saveCommitted() {
+        try { localStorage.setItem(COMMITTED_KEY, JSON.stringify(committedDeducts)); } catch (e) {}
     }
 
     function normalizeDigits(str) {
@@ -1499,11 +1512,23 @@
             .reduce((sum, item) => sum + item.qty, 0);
     }
 
+    function getCommittedQtyForProduct(title) {
+        return Number(committedDeducts[title] || 0);
+    }
+
     function getBaseStockNumber(title) {
         const rawStock = normalizeDigits(sheetStockMap[title] || "");
         if (!rawStock) return null;
         const numMatch = rawStock.match(/\d+/);
         return numMatch ? parseInt(numMatch[0], 10) : null;
+    }
+
+    function getEffectiveAvailableQty(title, price) {
+        const baseQty = getBaseStockNumber(title);
+        if (baseQty === null) return null;
+        const committed = getCommittedQtyForProduct(title);
+        const inCart = getCartQtyForProduct(title, price);
+        return Math.max(0, baseQty - committed - inCart);
     }
 
     function updateBadge() {
@@ -1514,10 +1539,8 @@
     }
 
     function addToCart(item, btnEl) {
-        const baseQty = getBaseStockNumber(item.title);
-        const currentInCart = getCartQtyForProduct(item.title, item.price);
-
-        if (baseQty !== null && currentInCart >= baseQty) {
+        const avail = getEffectiveAvailableQty(item.title, item.price);
+        if (avail !== null && avail <= 0) {
             if (btnEl) {
                 const oldText = btnEl.textContent;
                 btnEl.textContent = "الكمية في المخزن انتهت";
@@ -1554,15 +1577,12 @@
     }
 
     function buildStockState(title, price) {
-        const baseQty = getBaseStockNumber(title);
-        const inCart = getCartQtyForProduct(title, price);
-
-        if (baseQty !== null) {
-            const remaining = Math.max(0, baseQty - inCart);
+        const avail = getEffectiveAvailableQty(title, price);
+        if (avail !== null) {
             return {
-                text: "متاح في المخزن " + remaining + " قطعة",
-                low: remaining <= 3,
-                soldOut: remaining <= 0
+                text: "متاح في المخزن " + avail + " قطعة",
+                low: avail <= 3,
+                soldOut: avail <= 0
             };
         }
 
@@ -1668,6 +1688,12 @@
                     });
                     sheetTypeMap = tMap;
                     sheetStockMap = sMap;
+
+                    // إذا حدّث الشيت القيم الفعلية، نصفر الخصم المحلي المؤقت للمنتجات التي تغيرت قيمتها في الشيت
+                    Object.keys(committedDeducts).forEach(k => {
+                        if (!sMap[k]) delete committedDeducts[k];
+                    });
+                    saveCommitted();
                 }
                 syncCartButtonsWithProductType();
             },
@@ -1675,6 +1701,16 @@
                 syncCartButtonsWithProductType();
             }
         });
+    }
+
+    function syncDeductionToGoogleSheet(itemsToDeduct) {
+        if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.indexOf("http") !== 0) return;
+        fetch(APPS_SCRIPT_WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ items: itemsToDeduct })
+        }).catch(function() {});
     }
 
     window.leOpenCart = function() {
@@ -1692,9 +1728,8 @@
         if (!cart[index]) return;
         const item = cart[index];
         if (delta > 0) {
-            const baseQty = getBaseStockNumber(item.title);
-            const inCart = getCartQtyForProduct(item.title, item.price);
-            if (baseQty !== null && inCart >= baseQty) {
+            const avail = getEffectiveAvailableQty(item.title, item.price);
+            if (avail !== null && avail <= 0) {
                 return;
             }
         }
@@ -1705,6 +1740,7 @@
     };
 
     window.leClearCart = function() {
+        // إفراغ السلة لا يعيد الكميات التي تم إرسال طلبها على الواتساب
         cart = [];
         saveCart();
         renderCartModal();
@@ -1721,13 +1757,29 @@
         const targetPhone = WHATSAPP_NUMBERS.includes(phone) ? phone : WHATSAPP_NUMBERS[0];
         let lines = ["أهلاً، حابة أطلب المنتجات دي من متجر أناقتي 🧸💗:", ""];
         let total = 0;
+
+        const payloadItems = [];
         cart.forEach((item, i) => {
             const sub = parsePrice(item.price) * item.qty;
             total += sub;
             lines.push((i + 1) + "- " + item.title + " | الكمية: " + item.qty + " | السعر: " + item.price);
+            payloadItems.push({ title: item.title, qty: item.qty });
+
+            // تثبيت الخصم نهائياً في المتصفح حتى لو أفرغت السلة
+            committedDeducts[item.title] = (Number(committedDeducts[item.title] || 0)) + item.qty;
         });
+
+        saveCommitted();
+        syncDeductionToGoogleSheet(payloadItems);
+
         if (total > 0) lines.push("", "الإجمالي التقريبي: " + formatMoney(total));
         const msg = encodeURIComponent(lines.join("\n"));
+
+        // تفريغ السلة بعد إرسال الطلب مع بقاء الخصم ثابتاً
+        cart = [];
+        saveCart();
+        renderCartModal();
+
         window.open("https://wa.me/" + targetPhone + "?text=" + msg, "_blank");
     };
 
