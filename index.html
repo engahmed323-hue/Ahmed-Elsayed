@@ -418,7 +418,7 @@
             background: rgba(255, 255, 255, 0.22);
         }
 
-        /* Modals (Pages & Quick View) */
+        /* Modals */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -567,8 +567,8 @@
     <main>
         <div class="container">
             <div class="meta-bar">
-                <div id="dataSourceStatus" class="status-pill">جاري الاتصال بـ Google Sheets...</div>
-                <div id="resultsCount" class="count-pill">عدد المنتجات: 0</div>
+                <div id="dataSourceStatus" class="status-pill">جاري التحميل...</div>
+                <div id="resultsCount" class="count-pill">عدد المنتجات المعروضة: 0</div>
             </div>
 
             <div id="productsGrid" class="products-grid"></div>
@@ -595,7 +595,7 @@
         </div>
     </footer>
 
-    <!-- Info Modal (About / Privacy / Affiliate) -->
+    <!-- Info Modal -->
     <div id="infoModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'infoModal')">
         <div class="modal-card">
             <div class="modal-top">
@@ -618,8 +618,45 @@
     </div>
 
     <script>
-        const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRA_BR28pl4ymzNuKbqRmOyAtkTAYADjesX21zrqacs1DQNKG81vyPiVkzvOVSmDWPvusXET9l_vyuk/pub?gid=0&single=true&output=csv";
+        const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQYzlim5d6vAlTI3vhJetvGclzYmX9H2rvHYeMawp9ew38CnKpCFHyCsvvyTApof-BE1NPBGayBQXeB/pub?gid=0&single=true&output=csv";
         const FALLBACK_IMG = "https://via.placeholder.com/400x400/ffe4ef/db2777?text=Lady+Elegance";
+        const FETCH_TIMEOUT_MS = 4000;
+
+        const fallbackProducts = [
+            {
+                title: "سلسلة فضة إيطالي عيار 925 بتصميم قلب ودبدوب رقيق",
+                category: "accessories",
+                categoryName: "إكسسوارات",
+                subcategory: "silver",
+                subcategoryName: "فضة",
+                price: "600 ج.م",
+                storeLabel: "متوفر",
+                Image: FALLBACK_IMG,
+                affiliateUrl: "#"
+            },
+            {
+                title: "طقم أساور وخواتم فضة دهب صيني لامع ضد الصدأ",
+                category: "accessories",
+                categoryName: "إكسسوارات",
+                subcategory: "gold_plated_chinese",
+                subcategoryName: "فضة دهب صيني",
+                price: "240 ج.م",
+                storeLabel: "متوفر",
+                Image: FALLBACK_IMG,
+                affiliateUrl: "#"
+            },
+            {
+                title: "كريم مرطب عميق للوجه والجسم برائحة الورد 200 مل",
+                category: "care",
+                categoryName: "عناية بالبشرة والشعر",
+                subcategory: "creams",
+                subcategoryName: "كريمات",
+                price: "280 ج.م",
+                storeLabel: "متوفر",
+                Image: FALLBACK_IMG,
+                affiliateUrl: "#"
+            }
+        ];
 
         const categoryTree = {
             lingerie: {
@@ -627,32 +664,4 @@
                 aliases: ["lingerie", "لانجيري", "لبس لانجيري", "ملابس داخلية"],
                 subs: [
                     { key: "all", name: "الكل", aliases: ["all", "الكل"] },
-                    { key: "sets", name: "أطقم لانجيري", aliases: ["sets", "أطقم", "اطقم", "أطقم لانجيري", "طقم لانجيري"] },
-                    { key: "babydoll", name: "بيبي دول ودانتيل", aliases: ["babydoll", "بيبي دول", "دانتيل", "بيبي دول ودانتيل"] },
-                    { key: "sleepwear", name: "ملابس نوم وستان", aliases: ["sleepwear", "نوم", "ستان", "ملابس نوم", "ملابس نوم وستان"] },
-                    { key: "robes_pajamas", name: "بيجامات وروب", aliases: ["robes_pajamas", "بيجامات", "روب", "بيجامات وروب"] }
-                ]
-            },
-            accessories: {
-                title: "إكسسوارات",
-                aliases: ["accessories", "إكسسوارات", "اكسسوارات", "اكسسورات"],
-                subs: [
-                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
-                    { key: "silver", name: "فضة", aliases: ["silver", "فضة", "فضه"] },
-                    { key: "gold_plated_chinese", name: "فضة دهب صيني", aliases: ["gold_plated_chinese", "gold_plated_chir", "فضة دهب صيني", "فضه دهب صيني", "دهب صيني", "ذهب صيني", "فضة دهب صيني"] }
-                ]
-            },
-            makeup: {
-                title: "مستحضرات تجميل",
-                aliases: ["makeup", "مكياج", "مستحضرات تجميل", "ميك اب"],
-                subs: [
-                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
-                    { key: "lips_eyes", name: "روج ومسكرا وأيلاينر", aliases: ["lips_eyes", "روج", "مسكرا", "أيلاينر", "ايلاينر", "روج ومسكرا وأيلاينر"] }
-                ]
-            },
-            care: {
-                title: "عناية بالبشرة والشعر",
-                aliases: ["care", "عناية", "عناية بالبشرة والشعر"],
-                subs: [
-                    { key: "all", name: "الكل", aliases: ["all", "الكل"] },
-                    { key: "
+                    { key: "sets", name: "أطقم لانجيري
