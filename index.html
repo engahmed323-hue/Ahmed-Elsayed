@@ -1419,11 +1419,11 @@
     { label: "واتساب 2 — 201114181898", number: "201114181898" }
   ];
 
-  const CART_KEY = "anaqti_icon_cart_v2";
-  const STOCK_KEY = "anaqti_icon_stock_v2";
+  const CART_KEY = "anaqti_cart_items_v3";
+  const COMMITTED_STOCK_KEY = "anaqti_committed_stock_v3";
 
   let cart = [];
-  let remainingStock = {};
+  let committedStock = {}; // الرصيد المثبت بعد الإرسال للواتساب
   let showWaChoices = false;
 
   function loadState() {
@@ -1434,17 +1434,17 @@
       cart = [];
     }
     try {
-      remainingStock = JSON.parse(localStorage.getItem(STOCK_KEY) || "{}");
-      if (!remainingStock || typeof remainingStock !== "object") remainingStock = {};
+      committedStock = JSON.parse(localStorage.getItem(COMMITTED_STOCK_KEY) || "{}");
+      if (!committedStock || typeof committedStock !== "object") committedStock = {};
     } catch {
-      remainingStock = {};
+      committedStock = {};
     }
   }
 
   function saveState() {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
-      localStorage.setItem(STOCK_KEY, JSON.stringify(remainingStock));
+      localStorage.setItem(COMMITTED_STOCK_KEY, JSON.stringify(committedStock));
     } catch (_) {}
   }
 
@@ -1465,81 +1465,72 @@
     return getProductsPool().find((p) => String(p.id) === String(id)) || null;
   }
 
-  function hasAffiliateLink(product) {
-    if (!product) return false;
-    const rawLink = String(
-      product.affiliateUrl ?? product.affiliate_url ?? product.link ?? product.url ?? ""
-    ).trim();
-    return rawLink !== "" && rawLink !== "#" && rawLink.toLowerCase() !== "null" && rawLink.toLowerCase() !== "undefined";
-  }
-
-  function isOwnWarehouseType(product) {
+  // السلة مفعلة فقط للمنتجات الخاصة (عمود L = type = خاص)
+  function isOwnStockProduct(product) {
     if (!product) return false;
     const rawType = String(product.type ?? product.Type ?? "").trim().toLowerCase();
-    return ["خاص", "مخزون", "مخازن خاص", "مخزن خاص", "own", "store", "warehouse", "private"].includes(rawType);
+    return ["خاص", "مخزون", "مخازن خاص", "مخزن خاص", "own", "store"].includes(rawType);
   }
 
-  // السلة مفعلة فقط للمنتجات الخاصة (عمود L = type) وغير مفعلة عند وجود affiliateUrl (عمود K)
-  function isCartEnabledForProduct(product) {
-    if (!product) return false;
-    if (hasAffiliateLink(product)) return false;
-    return isOwnWarehouseType(product);
-  }
-
-  // قراءة الرصيد من عمود M بعنوان stock
-  function getInitialStock(product) {
+  function getSheetStock(product) {
     const raw = product?.stock ?? product?.Stock;
     const parsed = parseInt(String(raw ?? "").replace(/[^0-9-]/g, ""), 10);
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
   }
 
-  function getAvailableStock(productId) {
+  // الرصيد الأساسي بعد تثبيت أي طلبات سابقة للواتساب
+  function getBaseStock(productId) {
     const product = getProductById(productId);
-    if (!isCartEnabledForProduct(product)) return 0;
-
+    if (!isOwnStockProduct(product)) return 0;
     const key = String(productId);
-    if (Object.prototype.hasOwnProperty.call(remainingStock, key)) {
-      return Math.max(0, Number(remainingStock[key]) || 0);
+    if (Object.prototype.hasOwnProperty.call(committedStock, key)) {
+      return Math.max(0, Number(committedStock[key]) || 0);
     }
-    const init = getInitialStock(product);
-    remainingStock[key] = init;
+    const init = getSheetStock(product);
+    committedStock[key] = init;
     saveState();
     return init;
   }
 
+  // الكمية الموجودة حالياً في السلة لهذا المنتج
+  function getQtyInCart(productId) {
+    const found = cart.find((item) => String(item.id) === String(productId));
+    return found ? Number(found.qty) || 0 : 0;
+  }
+
+  // المتاح الظاهر على الكارت بجانب "أضف للسلة" (يُخصم فوراً عند الإضافة للسلة)
+  function getDisplayAvailableStock(productId) {
+    const base = getBaseStock(productId);
+    const inCart = getQtyInCart(productId);
+    return Math.max(0, base - inCart);
+  }
+
   function addToCart(productId, qty = 1) {
     const product = getProductById(productId);
-    if (!isCartEnabledForProduct(product)) {
-      alert("السلة مفعلة فقط للمنتجات الخاصة بالمخزون وليست لمنتجات الروابط.");
-      return;
-    }
+    if (!isOwnStockProduct(product)) return;
 
     const id = String(product.id);
-    const avail = getAvailableStock(id);
-    const existing = cart.find((item) => String(item.id) === id);
-    const currentQty = existing ? existing.qty : 0;
+    const availNow = getDisplayAvailableStock(id);
     const addAmount = Math.max(1, Number(qty) || 1);
 
-    if (avail <= 0) {
-      alert("هذا المنتج نفد من المخزن حالياً.");
+    if (availNow <= 0) {
+      alert("الاستوك المتاح لهذا المنتج انتهى.");
       return;
     }
-    if (currentQty + addAmount > avail) {
-      alert(`المتاح في المخزن (${avail}) قطعة فقط.`);
+    if (addAmount > availNow) {
+      alert(`المتاح الآن (${availNow}) فقط.`);
       return;
     }
 
     const title = product.title || product.name || `منتج #${id}`;
     const price = parsePrice(product.price);
+    const existing = cart.find((item) => String(item.id) === id);
 
     if (existing) {
       existing.qty += addAmount;
     } else {
       cart.push({ id, title, price, qty: addAmount });
     }
-
-    // إزالة أي عناصر غير مؤهلة للسلة إن وُجدت
-    cart = cart.filter((item) => isCartEnabledForProduct(getProductById(item.id)));
 
     showWaChoices = false;
     saveState();
@@ -1551,21 +1542,22 @@
     if (idx === -1) return;
 
     const item = cart[idx];
-    const nextQty = item.qty + delta;
-    if (nextQty <= 0) {
-      cart.splice(idx, 1);
-      saveState();
-      syncAllUI();
-      return;
+    if (delta > 0) {
+      const availNow = getDisplayAvailableStock(id);
+      if (availNow < delta) {
+        alert("لا يوجد رصيد كافٍ في الاستوك لزيادة الكمية.");
+        return;
+      }
+      item.qty += delta;
+    } else {
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        item.qty = nextQty;
+      }
     }
 
-    const avail = getAvailableStock(id);
-    if (nextQty > avail) {
-      alert(`الحد الأقصى المتاح في المخزن هو ${avail}.`);
-      return;
-    }
-
-    item.qty = nextQty;
     saveState();
     syncAllUI();
   }
@@ -1576,30 +1568,8 @@
     syncAllUI();
   }
 
-  function deductStockAutomatically() {
-    cart.forEach((item) => {
-      const product = getProductById(item.id);
-      if (!isCartEnabledForProduct(product)) return;
-      const currentAvail = getAvailableStock(item.id);
-      remainingStock[String(item.id)] = Math.max(0, currentAvail - item.qty);
-    });
-  }
-
   function checkoutViaWhatsApp(waNumber) {
     if (!cart.length) return;
-
-    for (const item of cart) {
-      const product = getProductById(item.id);
-      if (!isCartEnabledForProduct(product)) {
-        alert(`المنتج "${item.title}" غير مؤهل للطلب عبر السلة.`);
-        return;
-      }
-      const avail = getAvailableStock(item.id);
-      if (item.qty > avail) {
-        alert(`الكمية المطلوبة للمنتج "${item.title}" أكبر من المتاح في المخزن (${avail}).`);
-        return;
-      }
-    }
 
     const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const lines = cart.map(
@@ -1614,7 +1584,14 @@
       `الإجمالي النقدي: ${total.toLocaleString("ar-EG")} ج.م`
     ].join("\n");
 
-    deductStockAutomatically();
+    // تثبيت الخصم في الرصيد الأساسي وتفريغ السلة
+    cart.forEach((item) => {
+      const product = getProductById(item.id);
+      if (!isOwnStockProduct(product)) return;
+      const currentBase = getBaseStock(item.id);
+      committedStock[String(item.id)] = Math.max(0, currentBase - item.qty);
+    });
+
     cart = [];
     showWaChoices = false;
     saveState();
@@ -1635,8 +1612,7 @@
   function updateFabCounter() {
     const countEl = document.getElementById("anaqti-fab-count");
     if (!countEl) return;
-    const validCart = cart.filter((item) => isCartEnabledForProduct(getProductById(item.id)));
-    const totalCount = validCart.reduce((sum, item) => sum + item.qty, 0);
+    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
     countEl.textContent = String(totalCount);
   }
 
@@ -1644,19 +1620,19 @@
     const panel = document.getElementById("anaqti-drawer-panel");
     if (!panel) return;
 
-    cart = cart.filter((item) => isCartEnabledForProduct(getProductById(item.id)));
+    cart = cart.filter((item) => isOwnStockProduct(getProductById(item.id)));
     const totalCash = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
     const itemsHtml = cart.length
       ? cart
           .map((item) => {
-            const avail = getAvailableStock(item.id);
+            const availNow = getDisplayAvailableStock(item.id);
             return `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #fce7f3;">
                 <div style="flex:1;">
                   <div style="font-size:13px;font-weight:800;color:#4c0519;">
                     ${escapeHtml(item.title)}
-                    <span style="color:#9d174d;font-size:11px;font-weight:700;">(متاح: ${avail})</span>
+                    <span style="color:#9d174d;font-size:11px;font-weight:700;">(متبقي: ${availNow})</span>
                   </div>
                   <div style="font-size:12px;color:#db2777;font-weight:700;margin-top:2px;">
                     ${item.price.toLocaleString("ar-EG")} ج.م × ${item.qty} = ${(item.price * item.qty).toLocaleString("ar-EG")} ج.م
@@ -1677,7 +1653,7 @@
     const waButtonsHtml = showWaChoices && cart.length
       ? `
         <div style="margin-top:12px;padding:12px;border-radius:16px;background:#fdf2f8;border:1.5px solid #f9a8d4;display:grid;gap:8px;">
-          <div style="font-size:12px;font-weight:800;color:#881337;">اختاري رقم الواتساب (يخصم من المخزون فوراً):</div>
+          <div style="font-size:12px;font-weight:800;color:#881337;">اختاري رقم الواتساب لتثبيت الخصم وإرسال الطلب:</div>
           ${WHATSAPP_NUMBERS.map(
             (w) => `
               <button type="button" data-wa="${escapeHtml(w.number)}" style="padding:10px 14px;border:none;border-radius:999px;background:#16a34a;color:#fff;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:800;cursor:pointer;">
@@ -1704,7 +1680,120 @@
 
       ${
         cart.length
-          ? `<button type="button" id
-<!-- ===== نهاية إضافة زر أضف للسلة تحت اشتري الآن داخل كل كارت منتج (بلوك مستقل) ===== -->
+          ? `<button type="button" id="anaqti-request-btn" style="width:100%;margin-top:12px;padding:11px 16px;border:none;border-radius:999px;background:linear-gradient(90deg,#ec4899,#f43f5e);color:#fff;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 14px rgba(236,72,153,0.24);">
+               طلب الشراء واختيار الواتساب
+             </button>`
+          : ""
+      }
+
+      ${waButtonsHtml}
+    `;
+
+    panel.querySelector("#anaqti-close-drawer")?.addEventListener("click", () => {
+      document.getElementById("anaqti-drawer-backdrop")?.classList.remove("open");
+    });
+    panel.querySelectorAll("[data-qinc]").forEach((btn) =>
+      btn.addEventListener("click", () => changeQty(btn.getAttribute("data-qinc"), 1))
+    );
+    panel.querySelectorAll("[data-qdec]").forEach((btn) =>
+      btn.addEventListener("click", () => changeQty(btn.getAttribute("data-qdec"), -1))
+    );
+    panel.querySelectorAll("[data-qdel]").forEach((btn) =>
+      btn.addEventListener("click", () => removeItem(btn.getAttribute("data-qdel")))
+    );
+    panel.querySelector("#anaqti-request-btn")?.addEventListener("click", () => {
+      showWaChoices = true;
+      renderDrawer();
+    });
+    panel.querySelectorAll("[data-wa]").forEach((btn) =>
+      btn.addEventListener("click", () => checkoutViaWhatsApp(btn.getAttribute("data-wa")))
+    );
+  }
+
+  function decorateProductCards() {
+    const grid = document.getElementById("productsGrid");
+    if (!grid) return;
+
+    const pool = getProductsPool();
+    const cards = grid.querySelectorAll(".product-card");
+
+    cards.forEach((card, idx) => {
+      const product = pool[idx];
+      if (!product) return;
+
+      const pid = product.id != null ? String(product.id) : String(idx + 1);
+      card.setAttribute("data-pid", pid);
+
+      const buyBtn = card.querySelector("a.buy-btn, .buy-btn");
+      if (!buyBtn || !buyBtn.parentElement) return;
+
+      const existingRow = card.querySelector(".anaqti-card-cart-row");
+
+      // السلة مفعلة فقط للمنتجات التي type فيها = خاص
+      if (!isOwnStockProduct(product)) {
+        if (existingRow) existingRow.remove();
+        return;
+      }
+
+      const availNow = getDisplayAvailableStock(pid);
+      const stockText = availNow > 0 ? `متاح: ${availNow}` : "نفد المخزون";
+
+      let row = existingRow;
+      if (!row) {
+        row = document.createElement("div");
+        row.className = "anaqti-card-cart-row";
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "anaqti-card-add-btn";
+        addBtn.textContent = "أضف للسلة 🛍️";
+        addBtn.addEventListener("click", () => addToCart(pid, 1));
+
+        const stockPill = document.createElement("span");
+        stockPill.className = "anaqti-card-stock-pill";
+
+        row.appendChild(addBtn);
+        row.appendChild(stockPill);
+        buyBtn.insertAdjacentElement("afterend", row);
+      }
+
+      const stockPill = row.querySelector(".anaqti-card-stock-pill");
+      const addBtn = row.querySelector(".anaqti-card-add-btn");
+      if (stockPill) stockPill.textContent = stockText;
+      if (addBtn) addBtn.disabled = availNow <= 0;
+    });
+  }
+
+  function syncAllUI() {
+    updateFabCounter();
+    renderDrawer();
+    decorateProductCards();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadState();
+    syncAllUI();
+
+    const fab = document.getElementById("anaqti-fab-btn");
+    const backdrop = document.getElementById("anaqti-drawer-backdrop");
+
+    fab?.addEventListener("click", () => {
+      renderDrawer();
+      backdrop?.classList.add("open");
+    });
+
+    backdrop?.addEventListener("click", (e) => {
+      if (e.target === backdrop) backdrop.classList.remove("open");
+    });
+
+    const grid = document.getElementById("productsGrid");
+    if (grid && typeof MutationObserver !== "undefined") {
+      const obs = new MutationObserver(() => decorateProductCards());
+      obs.observe(grid, { childList: true, subtree: true });
+    }
+  });
+})();
+</script>
+<!-- ===== نهاية نظام السلة الأيقونية وأرقام الواتساب وخصم المخزون (بلوك مستقل) ===== -->=== -->
 </body>
 </html>
