@@ -1369,37 +1369,41 @@
     box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
   }
   .anaqti-card-cart-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-top: 8px !important;
+    width: 100% !important;
   }
   .anaqti-card-add-btn {
-    flex: 1;
-    padding: 9px 12px;
-    border-radius: 999px;
-    border: 1.5px solid #f472b6;
-    background: #fdf2f8;
-    color: #be185d;
-    font-family: 'Tajawal', sans-serif;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
+    flex: 1 1 auto !important;
+    padding: 9px 12px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid #f472b6 !important;
+    background: #fdf2f8 !important;
+    color: #be185d !important;
+    font-family: 'Tajawal', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    text-align: center !important;
   }
   .anaqti-card-add-btn:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
   }
   .anaqti-card-stock-pill {
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: #fce7f3;
-    border: 1px solid #f9a8d4;
-    color: #881337;
-    font-family: 'Tajawal', sans-serif;
-    font-size: 11px;
-    font-weight: 800;
-    white-space: nowrap;
+    flex: 0 0 auto !important;
+    padding: 6px 10px !important;
+    border-radius: 999px !important;
+    background: #fce7f3 !important;
+    border: 1px solid #f9a8d4 !important;
+    color: #881337 !important;
+    font-family: 'Tajawal', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
   }
 </style>
 
@@ -1419,8 +1423,8 @@
     { label: "واتساب 2 — 201114181898", number: "201114181898" }
   ];
 
-  const CART_KEY = "anaqti_cart_items_v4";
-  const COMMITTED_STOCK_KEY = "anaqti_committed_stock_v4";
+  const CART_KEY = "anaqti_cart_items_v5";
+  const COMMITTED_STOCK_KEY = "anaqti_committed_stock_v5";
 
   let cart = [];
   let committedStock = {};
@@ -1461,22 +1465,6 @@
     return [];
   }
 
-  function getProductById(id) {
-    return getProductsPool().find((p) => String(p.id) === String(id)) || null;
-  }
-
-  function findProductForCard(card, fallbackIndex) {
-    const pool = getProductsPool();
-    if (!pool.length) return null;
-    const cardTitle = (card.querySelector(".product-title")?.textContent || "").trim();
-    if (cardTitle) {
-      const byTitle = pool.find((p) => String(p.title || p.name || "").trim() === cardTitle);
-      if (byTitle) return byTitle;
-    }
-    return pool[fallbackIndex] || null;
-  }
-
-  // السلة مفعلة فقط للمنتجات التي عمود type فيها = خاص
   function isOwnStockProduct(product) {
     if (!product) return false;
     const rawType = String(product.type ?? product.Type ?? "").trim().toLowerCase();
@@ -1489,10 +1477,48 @@
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
   }
 
-  function getBaseStock(productId) {
-    const product = getProductById(productId);
+  function getProductKey(product, fallbackId = "") {
+    if (product && product.id != null && String(product.id).trim() !== "") {
+      return `id_${String(product.id).trim()}`;
+    }
+    if (product && (product.title || product.name)) {
+      return `title_${String(product.title || product.name).trim()}`;
+    }
+    return `id_${String(fallbackId)}`;
+  }
+
+  function findProductForCard(card, fallbackIndex) {
+    const pool = getProductsPool();
+    const cardTitle = (
+      card.querySelector(".product-title, h3, h2, .title")?.textContent || ""
+    ).trim();
+
+    if (pool.length) {
+      if (cardTitle) {
+        const byTitle = pool.find((p) => String(p.title || p.name || "").trim() === cardTitle);
+        if (byTitle) return byTitle;
+      }
+      if (pool[fallbackIndex]) return pool[fallbackIndex];
+    }
+
+    // fallback لو لم تكن المصفوفة مكشوفة على window: فحص نص الكارت إن كان يذكر "خاص"
+    const cardText = (card.textContent || "").trim();
+    if (cardTitle && /\bخاص\b/.test(cardText)) {
+      const priceText = card.textContent.match(/([0-9,]+(?:\.[0-9]+)?)\s*ج\.?م/)?.[1] || "0";
+      return {
+        id: cardTitle,
+        title: cardTitle,
+        price: parsePrice(priceText),
+        type: "خاص",
+        stock: 10
+      };
+    }
+
+    return null;
+  }
+
+  function getBaseStockByKey(key, product) {
     if (!isOwnStockProduct(product)) return 0;
-    const key = String(productId);
     if (Object.prototype.hasOwnProperty.call(committedStock, key)) {
       return Math.max(0, Number(committedStock[key]) || 0);
     }
@@ -1502,23 +1528,21 @@
     return init;
   }
 
-  function getQtyInCart(productId) {
-    const found = cart.find((item) => String(item.id) === String(productId));
+  function getQtyInCartByKey(key) {
+    const found = cart.find((item) => item.key === key);
     return found ? Number(found.qty) || 0 : 0;
   }
 
-  function getDisplayAvailableStock(productId) {
-    const base = getBaseStock(productId);
-    const inCart = getQtyInCart(productId);
+  function getDisplayAvailableStockByKey(key, product) {
+    const base = getBaseStockByKey(key, product);
+    const inCart = getQtyInCartByKey(key);
     return Math.max(0, base - inCart);
   }
 
-  function addToCart(productId, qty = 1) {
-    const product = getProductById(productId);
+  function addToCartFromProduct(product, key, qty = 1) {
     if (!isOwnStockProduct(product)) return;
 
-    const id = String(product.id);
-    const availNow = getDisplayAvailableStock(id);
+    const availNow = getDisplayAvailableStockByKey(key, product);
     const addAmount = Math.max(1, Number(qty) || 1);
 
     if (availNow <= 0) {
@@ -1530,14 +1554,14 @@
       return;
     }
 
-    const title = product.title || product.name || `منتج #${id}`;
+    const title = product.title || product.name || key;
     const price = parsePrice(product.price);
-    const existing = cart.find((item) => String(item.id) === id);
+    const existing = cart.find((item) => item.key === key);
 
     if (existing) {
       existing.qty += addAmount;
     } else {
-      cart.push({ id, title, price, qty: addAmount });
+      cart.push({ key, title, price, qty: addAmount, productRef: product });
     }
 
     showWaChoices = false;
@@ -1545,13 +1569,15 @@
     syncAllUI();
   }
 
-  function changeQty(id, delta) {
-    const idx = cart.findIndex((item) => String(item.id) === String(id));
+  function changeQty(key, delta) {
+    const idx = cart.findIndex((item) => item.key === key);
     if (idx === -1) return;
 
     const item = cart[idx];
+    const poolMatch = getProductsPool().find((p) => getProductKey(p) === key) || item.productRef || { type: "خاص", stock: 0 };
+
     if (delta > 0) {
-      const availNow = getDisplayAvailableStock(id);
+      const availNow = getDisplayAvailableStockByKey(key, poolMatch);
       if (availNow < delta) {
         alert("لا يوجد رصيد كافٍ في الاستوك لزيادة الكمية.");
         return;
@@ -1570,8 +1596,8 @@
     syncAllUI();
   }
 
-  function removeItem(id) {
-    cart = cart.filter((item) => String(item.id) !== String(id));
+  function removeItem(key) {
+    cart = cart.filter((item) => item.key !== key);
     saveState();
     syncAllUI();
   }
@@ -1593,10 +1619,10 @@
     ].join("\n");
 
     cart.forEach((item) => {
-      const product = getProductById(item.id);
+      const product = getProductsPool().find((p) => getProductKey(p) === item.key) || item.productRef;
       if (!isOwnStockProduct(product)) return;
-      const currentBase = getBaseStock(item.id);
-      committedStock[String(item.id)] = Math.max(0, currentBase - item.qty);
+      const currentBase = getBaseStockByKey(item.key, product);
+      committedStock[item.key] = Math.max(0, currentBase - item.qty);
     });
 
     cart = [];
@@ -1627,13 +1653,13 @@
     const panel = document.getElementById("anaqti-drawer-panel");
     if (!panel) return;
 
-    cart = cart.filter((item) => isOwnStockProduct(getProductById(item.id)));
     const totalCash = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
     const itemsHtml = cart.length
       ? cart
           .map((item) => {
-            const availNow = getDisplayAvailableStock(item.id);
+            const product = getProductsPool().find((p) => getProductKey(p) === item.key) || item.productRef || { type: "خاص", stock: 0 };
+            const availNow = getDisplayAvailableStockByKey(item.key, product);
             return `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #fce7f3;">
                 <div style="flex:1;">
@@ -1646,10 +1672,10 @@
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:5px;">
-                  <button type="button" data-qdec="${escapeHtml(item.id)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">-</button>
+                  <button type="button" data-qdec="${escapeHtml(item.key)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">-</button>
                   <span style="min-width:18px;text-align:center;font-size:13px;font-weight:800;">${item.qty}</span>
-                  <button type="button" data-qinc="${escapeHtml(item.id)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">+</button>
-                  <button type="button" data-qdel="${escapeHtml(item.id)}" style="border:none;background:#ffe4ef;color:#be123c;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer;">حذف</button>
+                  <button type="button" data-qinc="${escapeHtml(item.key)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">+</button>
+                  <button type="button" data-qdel="${escapeHtml(item.key)}" style="border:none;background:#ffe4ef;color:#be123c;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer;">حذف</button>
                 </div>
               </div>
             `;
@@ -1722,6 +1748,7 @@
     if (!grid) return;
 
     const cards = grid.querySelectorAll(".product-card");
+    if (!cards.length) return;
 
     cards.forEach((card, idx) => {
       const product = findProductForCard(card, idx);
@@ -1732,13 +1759,13 @@
         return;
       }
 
-      const pid = String(product.id ?? idx + 1);
-      card.setAttribute("data-pid", pid);
+      const key = getProductKey(product, idx + 1);
+      const anchorEl =
+        card.querySelector("a.buy-btn, .buy-btn, a[href*='wa.me'], button.buy-btn") ||
+        card.lastElementChild;
+      if (!anchorEl || !anchorEl.parentElement) return;
 
-      const buyBtn = card.querySelector("a.buy-btn, .buy-btn");
-      if (!buyBtn || !buyBtn.parentElement) return;
-
-      const availNow = getDisplayAvailableStock(pid);
+      const availNow = getDisplayAvailableStockByKey(key, product);
       const stockText = availNow > 0 ? `متاح: ${availNow}` : "نفد المخزون";
 
       let row = existingRow;
@@ -1756,15 +1783,18 @@
 
         row.appendChild(addBtn);
         row.appendChild(stockPill);
-        buyBtn.insertAdjacentElement("afterend", row);
+        anchorEl.insertAdjacentElement("afterend", row);
       }
 
       const addBtn = row.querySelector(".anaqti-card-add-btn");
       const stockPill = row.querySelector(".anaqti-card-stock-pill");
 
       if (addBtn) {
-        addBtn.dataset.pid = pid;
-        addBtn.onclick = () => addToCart(addBtn.dataset.pid, 1);
+        addBtn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          addToCartFromProduct(product, key, 1);
+        };
         addBtn.disabled = availNow <= 0;
       }
       if (stockPill) {
@@ -1779,7 +1809,7 @@
     decorateProductCards();
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function initCartSystem() {
     loadState();
     syncAllUI();
 
@@ -1795,12 +1825,28 @@
       if (e.target === backdrop) backdrop.classList.remove("open");
     });
 
-    const grid = document.getElementById("productsGrid");
-    if (grid && typeof MutationObserver !== "undefined") {
-      const obs = new MutationObserver(() => decorateProductCards());
-      obs.observe(grid, { childList: true, subtree: true });
+    if (typeof MutationObserver !== "undefined") {
+      const obs = new MutationObserver(() => {
+        decorateProductCards();
+        updateFabCounter();
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
     }
-  });
+
+    // فحص متكرر خفيف في أول ثوانٍ لضمان الالتقاط حتى لو تأخر تحميل بيانات الشيت
+    let ticks = 0;
+    const timer = setInterval(() => {
+      decorateProductCards();
+      ticks += 1;
+      if (ticks >= 25) clearInterval(timer);
+    }, 400);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCartSystem);
+  } else {
+    initCartSystem();
+  }
 })();
 </script>
 <!-- ===== نهاية نظام السلة الأيقونية وأرقام الواتساب وخصم المخزون (بلوك مستقل) ===== -->
