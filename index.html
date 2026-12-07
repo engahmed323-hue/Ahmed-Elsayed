@@ -1307,235 +1307,235 @@
                 if (initialId) renderBlock(container, initialId);
             });
         })();
-<!-- ===== بداية نظام السلة الأيقونية والفلاتر والواتساب وخصم المخزون (بلوك مستقل) ===== -->
-<style id="anaqti-cart-styles">
-  #anaqti-fab-btn {
-    position: fixed !important;
-    bottom: 20px !important;
-    left: 20px !important;
-    z-index: 9999 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    padding: 12px 18px !important;
-    border-radius: 999px !important;
-    border: 2px solid #fbcfe8 !important;
-    background: linear-gradient(90deg, #ec4899, #f43f5e) !important;
-    color: #fff !important;
-    font-family: 'Tajawal', sans-serif !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    cursor: pointer !important;
-    box-shadow: 0 10px 24px rgba(236, 72, 153, 0.35) !important;
+<!-- ===== بداية إضافة السلة والفلاتر والواتساب والمخزون (بلوك مستقل - لا يعدل الكود الأساسي) ===== -->
+<style id="anaqti-addon-style">
+  #anaqti-cart-fab {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    border: 2px solid #fbcfe8;
+    background: linear-gradient(90deg, #ec4899, #f43f5e);
+    color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(236, 72, 153, 0.35);
   }
-  #anaqti-fab-count {
-    background: #fff !important;
-    color: #db2777 !important;
-    min-width: 24px !important;
-    height: 24px !important;
-    padding: 0 7px !important;
-    border-radius: 999px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;
+  #anaqti-cart-badge {
+    background: #fff;
+    color: #db2777;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
   }
-  #anaqti-drawer-backdrop {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 10000 !important;
-    background: rgba(76, 5, 25, 0.55) !important;
-    display: none !important;
-    align-items: flex-end !important;
-    justify-content: flex-start !important;
-    padding: 18px !important;
+  #anaqti-cart-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(76, 5, 25, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 18px;
   }
-  #anaqti-drawer-backdrop.open {
-    display: flex !important;
+  #anaqti-cart-modal.open {
+    display: flex;
   }
-  #anaqti-drawer-panel {
-    width: 100% !important;
-    max-width: 440px !important;
-    max-height: 84vh !important;
-    overflow-y: auto !important;
-    background: #fff !important;
-    border: 2px solid #f9a8d4 !important;
-    border-radius: 26px !important;
-    padding: 18px !important;
-    color: #4c0519 !important;
-    font-family: 'Tajawal', sans-serif !important;
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.25) !important;
+  #anaqti-cart-box {
+    width: 100%;
+    max-width: 440px;
+    max-height: 84vh;
+    overflow-y: auto;
+    background: #fff;
+    border: 2px solid #f9a8d4;
+    border-radius: 26px;
+    padding: 18px;
+    color: #4c0519;
+    font-family: 'Tajawal', sans-serif;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.25);
   }
-  #anaqti-filter-bar {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin: 14px auto !important;
-    padding: 10px 14px !important;
-    max-width: 900px !important;
-    background: #fff !important;
-    border: 1.5px solid #f9a8d4 !important;
-    border-radius: 20px !important;
-    font-family: 'Tajawal', sans-serif !important;
-    direction: rtl !important;
+  #anaqti-price-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin: 14px auto;
+    padding: 10px 14px;
+    max-width: 900px;
+    background: #fff;
+    border: 1.5px solid #f9a8d4;
+    border-radius: 20px;
+    font-family: 'Tajawal', sans-serif;
+    direction: rtl;
   }
-  .anaqti-flt-btn {
-    padding: 7px 14px !important;
-    border-radius: 999px !important;
-    border: 1.5px solid #f472b6 !important;
-    background: #fdf2f8 !important;
-    color: #9d174d !important;
-    font-family: 'Tajawal', sans-serif !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    cursor: pointer !important;
+  .anaqti-pfilter-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid #f472b6;
+    background: #fdf2f8;
+    color: #9d174d;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
   }
-  .anaqti-flt-btn.active {
-    background: linear-gradient(90deg, #ec4899, #f43f5e) !important;
-    color: #fff !important;
-    border-color: transparent !important;
+  .anaqti-pfilter-btn.active {
+    background: linear-gradient(90deg, #ec4899, #f43f5e);
+    color: #fff;
+    border-color: transparent;
   }
-  .anaqti-card-cart-row {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    margin-top: 8px !important;
-    width: 100% !important;
+  .anaqti-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    width: 100%;
   }
-  .anaqti-card-add-btn {
-    flex: 1 1 auto !important;
-    padding: 9px 12px !important;
-    border-radius: 999px !important;
-    border: 1.5px solid #f472b6 !important;
-    background: #fdf2f8 !important;
-    color: #be185d !important;
-    font-family: 'Tajawal', sans-serif !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    cursor: pointer !important;
-    text-align: center !important;
+  .anaqti-add-btn {
+    flex: 1 1 auto;
+    padding: 9px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #f472b6;
+    background: #fdf2f8;
+    color: #be185d;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
   }
-  .anaqti-card-add-btn:disabled {
-    opacity: 0.55 !important;
-    cursor: not-allowed !important;
+  .anaqti-add-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
-  .anaqti-card-stock-pill {
-    flex: 0 0 auto !important;
-    padding: 6px 10px !important;
-    border-radius: 999px !important;
-    background: #fce7f3 !important;
-    border: 1px solid #f9a8d4 !important;
-    color: #881337 !important;
-    font-family: 'Tajawal', sans-serif !important;
-    font-size: 11px !important;
-    font-weight: 800 !important;
-    white-space: nowrap !important;
+  .anaqti-stock-badge {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #fce7f3;
+    border: 1px solid #f9a8d4;
+    color: #881337;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
   }
 </style>
 
-<button type="button" id="anaqti-fab-btn" aria-label="فتح السلة">
+<button type="button" id="anaqti-cart-fab" aria-label="فتح السلة">
   <span>🛍️ السلة</span>
-  <span id="anaqti-fab-count">0</span>
+  <span id="anaqti-cart-badge">0</span>
 </button>
 
-<div id="anaqti-drawer-backdrop">
-  <div id="anaqti-drawer-panel" dir="rtl"></div>
+<div id="anaqti-cart-modal">
+  <div id="anaqti-cart-box" dir="rtl"></div>
 </div>
 
 <script>
 (() => {
-  const WHATSAPP_NUMBERS = [
-    { label: "واتساب 1 — 201142892024", number: "201142892024" },
-    { label: "واتساب 2 — 201114181898", number: "201114181898" }
+  const WA_LIST = [
+    { label: "واتساب 1 — 201142892024", phone: "201142892024" },
+    { label: "واتساب 2 — 201114181898", phone: "201114181898" }
   ];
 
-  const CART_KEY = "anaqti_cart_v9";
-  const STOCK_KEY = "anaqti_stock_v9";
+  const CART_STORAGE = "anaqti_safe_cart_v1";
+  const STOCK_STORAGE = "anaqti_safe_stock_v1";
 
-  let cart = [];
-  let committedStock = {};
-  let showWa = false;
-  let activeFilter = "all";
+  let cartItems = [];
+  let savedStock = {};
+  let showWaPanel = false;
+  let currentFilter = "all";
 
-  function loadState() {
+  function readStorage() {
     try {
-      const c = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
-      cart = Array.isArray(c) ? c : [];
+      const c = JSON.parse(localStorage.getItem(CART_STORAGE) || "[]");
+      cartItems = Array.isArray(c) ? c : [];
     } catch {
-      cart = [];
+      cartItems = [];
     }
     try {
-      const s = JSON.parse(localStorage.getItem(STOCK_KEY) || "{}");
-      committedStock = s && typeof s === "object" ? s : {};
+      const s = JSON.parse(localStorage.getItem(STOCK_STORAGE) || "{}");
+      savedStock = s && typeof s === "object" ? s : {};
     } catch {
-      committedStock = {};
+      savedStock = {};
     }
   }
 
-  function saveState() {
+  function writeStorage() {
     try {
-      localStorage.setItem(CART_KEY, JSON.stringify(cart));
-      localStorage.setItem(STOCK_KEY, JSON.stringify(committedStock));
+      localStorage.setItem(CART_STORAGE, JSON.stringify(cartItems));
+      localStorage.setItem(STOCK_STORAGE, JSON.stringify(savedStock));
     } catch (_) {}
   }
 
-  function parsePrice(val) {
-    const n = parseFloat(String(val ?? "0").replace(/[^0-9.]/g, ""));
-    return Number.isFinite(n) ? n : 0;
+  function toNumberPrice(v) {
+    const num = parseFloat(String(v ?? "0").replace(/[^0-9.]/g, ""));
+    return Number.isFinite(num) ? num : 0;
   }
 
-  function getProductsArray() {
-    const candidates = [window.allProducts, window.products, window.items, window.catalog];
-    for (const arr of candidates) {
-      if (Array.isArray(arr) && arr.length) return arr;
+  function getSheetList() {
+    const arrs = [window.allProducts, window.products, window.items, window.catalog];
+    for (const a of arrs) {
+      if (Array.isArray(a) && a.length) return a;
     }
     return [];
   }
 
-  function isSpecialType(prod) {
+  function isOwnItem(prod) {
     if (!prod) return false;
     const t = String(prod.type ?? prod.Type ?? "").trim().toLowerCase();
     return ["خاص", "مخزون", "مخازن خاص", "مخزن خاص", "own", "store"].includes(t);
   }
 
-  function getSheetStockNumber(prod) {
+  function getInitialStock(prod) {
     const raw = prod?.stock ?? prod?.Stock;
     const n = parseInt(String(raw ?? "").replace(/[^0-9-]/g, ""), 10);
     return Number.isFinite(n) && n >= 0 ? n : 0;
   }
 
-  function getCardMeta(card, index) {
+  function inspectCard(card, idx) {
     const titleEl = card.querySelector(".product-title, h3, h2, .title");
-    const title = (titleEl ? titleEl.textContent : `منتج ${index + 1}`).trim();
+    const title = (titleEl ? titleEl.textContent : `منتج ${idx + 1}`).trim();
     const priceMatch = (card.textContent || "").match(/([0-9,]+(?:\.[0-9]+)?)\s*ج\.?م/);
-    const cardPrice = priceMatch ? parsePrice(priceMatch[1]) : 0;
+    const cardPrice = priceMatch ? toNumberPrice(priceMatch[1]) : 0;
 
-    const arr = getProductsArray();
-    const prod =
-      arr.find((p) => String(p.title || p.name || "").trim() === title) ||
-      arr[index] ||
+    const list = getSheetList();
+    const match =
+      list.find((p) => String(p.title || p.name || "").trim() === title) ||
+      list[idx] ||
       null;
 
-    if (prod) {
-      const own = isSpecialType(prod);
-      const key = "p_" + String(prod.id ?? title).trim();
+    if (match) {
+      const own = isOwnItem(match);
+      const key = "item_" + String(match.id ?? title).trim();
       return {
         key,
-        title: String(prod.title || prod.name || title).trim(),
-        price: parsePrice(prod.price ?? cardPrice),
+        title: String(match.title || match.name || title).trim(),
+        price: toNumberPrice(match.price ?? cardPrice),
         isOwn: own,
-        initStock: own ? getSheetStockNumber(prod) : 0
+        initStock: own ? getInitialStock(match) : 0
       };
     }
 
     const txt = (card.textContent || "").trim();
     const hasSpecial = /(?:^|\s)خاص(?:\s|$)/.test(txt);
     return {
-      key: "c_" + title,
+      key: "card_" + title,
       title,
       price: cardPrice,
       isOwn: hasSpecial,
@@ -1543,173 +1543,90 @@
     };
   }
 
-  function getBaseStock(meta) {
-    if (!meta || !meta.isOwn) return 0;
-    if (Object.prototype.hasOwnProperty.call(committedStock, meta.key)) {
-      return Math.max(0, Number(committedStock[meta.key]) || 0);
+  function getBaseStock(info) {
+    if (!info || !info.isOwn) return 0;
+    if (Object.prototype.hasOwnProperty.call(savedStock, info.key)) {
+      return Math.max(0, Number(savedStock[info.key]) || 0);
     }
-    const start = Math.max(0, Number(meta.initStock) || 0);
-    committedStock[meta.key] = start;
-    saveState();
+    const start = Math.max(0, Number(info.initStock) || 0);
+    savedStock[info.key] = start;
+    writeStorage();
     return start;
   }
 
-  function getInCartQty(key) {
-    const found = cart.find((x) => x.key === key);
+  function getQtyInCart(key) {
+    const found = cartItems.find((x) => x.key === key);
     return found ? Number(found.qty) || 0 : 0;
   }
 
-  function getAvailableNow(meta) {
-    return Math.max(0, getBaseStock(meta) - getInCartQty(meta.key));
+  function getAvailStock(info) {
+    return Math.max(0, getBaseStock(info) - getQtyInCart(info.key));
   }
 
-  function addItem(meta) {
-    if (!meta || !meta.isOwn) return;
-    const avail = getAvailableNow(meta);
-    if (avail <= 0) {
+  function handleAdd(info) {
+    if (!info || !info.isOwn) return;
+    if (getAvailStock(info) <= 0) {
       alert("الاستوك المتاح لهذا المنتج انتهى.");
       return;
     }
 
-    const existing = cart.find((x) => x.key === meta.key);
+    const existing = cartItems.find((x) => x.key === info.key);
     if (existing) {
       existing.qty += 1;
-      existing.initStock = meta.initStock;
+      existing.initStock = info.initStock;
     } else {
-      cart.push({
-        key: meta.key,
-        title: meta.title,
-        price: meta.price,
+      cartItems.push({
+        key: info.key,
+        title: info.title,
+        price: info.price,
         qty: 1,
-        initStock: meta.initStock
+        initStock: info.initStock
       });
     }
 
-    showWa = false;
-    saveState();
-    updateUI();
+    showWaPanel = false;
+    writeStorage();
+    refreshAll();
   }
 
-  function stepQty(key, delta) {
-    const idx = cart.findIndex((x) => x.key === key);
+  function handleStep(key, delta) {
+    const idx = cartItems.findIndex((x) => x.key === key);
     if (idx === -1) return;
 
-    const item = cart[idx];
-    const meta = { key: item.key, isOwn: true, initStock: item.initStock ?? 0 };
+    const item = cartItems[idx];
+    const info = { key: item.key, isOwn: true, initStock: item.initStock ?? 0 };
 
     if (delta > 0) {
-      if (getAvailableNow(meta) <= 0) {
-        alert("لا يوجد رصيد إضافي متاح في الاستوك.");
+      if (getAvailStock(info) <= 0) {
+        alert("لا يوجد رصيد إضافي في الاستوك.");
         return;
       }
       item.qty += 1;
     } else {
       item.qty -= 1;
-      if (item.qty <= 0) cart.splice(idx, 1);
+      if (item.qty <= 0) cartItems.splice(idx, 1);
     }
 
-    saveState();
-    updateUI();
+    writeStorage();
+    refreshAll();
   }
 
-  function deleteItem(key) {
-    cart = cart.filter((x) => x.key !== key);
-    saveState();
-    updateUI();
+  function handleRemove(key) {
+    cartItems = cartItems.filter((x) => x.key !== key);
+    writeStorage();
+    refreshAll();
   }
 
-  function sendWhatsApp(phone) {
-    if (!cart.length) return;
+  function handleSendWa(phone) {
+    if (!cartItems.length) return;
 
-    const total = cart.reduce((sum, x) => sum + x.price * x.qty, 0);
-    const lines = cart.map(
+    const total = cartItems.reduce((sum, x) => sum + x.price * x.qty, 0);
+    const lines = cartItems.map(
       (x, i) => `${i + 1}. ${x.title} × ${x.qty} = ${(x.price * x.qty).toLocaleString("ar-EG")} ج.م`
     );
 
     const msg = [
       "مرحباً متجر أناقتي 💗",
       "طلب جديد (مخزون خاص):",
-      ...lines,
-      `الإجمالي النقدي: ${total.toLocaleString("ar-EG")} ج.م`
-    ].join("\n");
-
-    // تثبيت الخصم نهائياً في الرصيد المخزني وتفريغ السلة
-    cart.forEach((x) => {
-      const meta = { key: x.key, isOwn: true, initStock: x.initStock ?? 0 };
-      const curBase = getBaseStock(meta);
-      committedStock[x.key] = Math.max(0, curBase - x.qty);
-    });
-
-    cart = [];
-    showWa = false;
-    saveState();
-    updateUI();
-
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-  }
-
-  function esc(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function renderFab() {
-    const el = document.getElementById("anaqti-fab-count");
-    if (!el) return;
-    const count = cart.reduce((s, x) => s + (Number(x.qty) || 0), 0);
-    el.textContent = String(count);
-  }
-
-  function renderDrawer() {
-    const panel = document.getElementById("anaqti-drawer-panel");
-    if (!panel) return;
-
-    const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
-
-    const rows = cart.length
-      ? cart
-          .map((x) => {
-            const meta = { key: x.key, isOwn: true, initStock: x.initStock ?? 0 };
-            const avail = getAvailableNow(meta);
-            return `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #fce7f3;">
-                <div style="flex:1;">
-                  <div style="font-size:13px;font-weight:800;color:#4c0519;">
-                    ${esc(x.title)}
-                    <span style="color:#9d174d;font-size:11px;font-weight:700;">(متبقي: ${avail})</span>
-                  </div>
-                  <div style="font-size:12px;color:#db2777;font-weight:700;margin-top:2px;">
-                    ${x.price.toLocaleString("ar-EG")} ج.م × ${x.qty} = ${(x.price * x.qty).toLocaleString("ar-EG")} ج.م
-                  </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:5px;">
-                  <button type="button" data-dec="${esc(x.key)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">-</button>
-                  <span style="min-width:18px;text-align:center;font-size:13px;font-weight:800;">${x.qty}</span>
-                  <button type="button" data-inc="${esc(x.key)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">+</button>
-                  <button type="button" data-del="${esc(x.key)}" style="border:none;background:#ffe4ef;color:#be123c;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer;">حذف</button>
-                </div>
-              </div>
-            `;
-          })
-          .join("")
-      : `<div style="text-align:center;padding:20px 10px;color:#9d174d;font-size:13px;font-weight:700;">السلة فارغة حالياً 🩷</div>`;
-
-    const waBox =
-      showWa && cart.length
-        ? `
-          <div style="margin-top:12px;padding:12px;border-radius:16px;background:#fdf2f8;border:1.5px solid #f9a8d4;display:grid;gap:8px;">
-            <div style="font-size:12px;font-weight:800;color:#881337;">اختاري رقم الواتساب لتثبيت الخصم وإرسال الطلب:</div>
-            ${WHATSAPP_NUMBERS.map(
-              (w) => `
-                <button type="button" data-wa="${esc(w.number)}" style="padding:10px 14px;border:none;border-radius:999px;background:#16a34a;color:#fff;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:800;cursor:pointer;">
-                  ${esc(w.label)} 💬
-                </button>
-              `
-            ).join("")}
-          </div>
-        `
 </body>
 </html>
