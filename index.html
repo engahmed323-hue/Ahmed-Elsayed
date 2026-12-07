@@ -679,6 +679,7 @@
                 ]
             }
         };
+        <div id="anaqti-beauty-appliances-block"></div>
 
         const fallbackProducts = [
             {
@@ -1832,5 +1833,216 @@
 </script>
 <!-- ==================== نهاية إضافة السلة المستقلة ==================== -->
 <!-- ==================== نهاية إضافة السلة المستقلة ==================== -->
+    (() => {
+  const CONTAINER_ID = "anaqti-beauty-appliances-block";
+
+  // الأقسام الفرعية المطلوبة تحت الأجهزة الكهربائية وأدوات التجميل
+  const SUBCATEGORIES = [
+    { key: "all", label: "الكل" },
+    { key: "hairdryer", label: "استشوار" },
+    { key: "epilator", label: "مكنة إزالة الشعر" },
+    { key: "hairstraightener", label: "مكواة شعر" },
+    { key: "beauty", label: "أجهزة تجميل وعناية" }
+  ];
+
+  // بيانات احتياطية في حال لم تكن المنتجات ممررة بعد في نافذة الصفحة
+  const FALLBACK_ITEMS = [
+    {
+      id: "AFF-101",
+      title: "استشوار شعر أيوني احترافي بقوة عالية",
+      price: 850,
+      type: "affiliate",
+      category: "أجهزة كهربائية",
+      link: "https://www.amazon.eg/",
+      active: "TRUE"
+    },
+    {
+      id: "AFF-102",
+      title: "مكنة إزالة الشعر كهربائية متعددة الرؤوس",
+      price: 1150,
+      type: "affiliate",
+      category: "أجهزة كهربائية",
+      link: "https://www.amazon.eg/",
+      active: "TRUE"
+    },
+    {
+      id: "OWN-101",
+      title: "مكواة شعر سيراميك لتنعيم وتصفيف سريع",
+      price: 690,
+      stock: 4,
+      type: "own",
+      category: "أجهزة كهربائية",
+      active: "TRUE"
+    },
+    {
+      id: "AFF-103",
+      title: "جهاز تنظيف البشرة وفيشل بالبخار المنزلي",
+      price: 920,
+      type: "affiliate",
+      category: "أجهزة تجميل",
+      link: "https://www.amazon.eg/",
+      active: "TRUE"
+    }
+  ];
+
+  function detectSubcategory(item) {
+    const text = `${item.category || ""} ${item.title || ""}`.toLowerCase();
+
+    if (text.includes("استشوار") || text.includes("مجفف شعر") || text.includes("dryer")) {
+      return "hairdryer";
+    }
+    if (
+      text.includes("إزالة الشعر") ||
+      text.includes("ازالة الشعر") ||
+      text.includes("مكنة حلاقة") ||
+      text.includes("شمع") ||
+      text.includes("epilator") ||
+      text.includes("trimmer")
+    ) {
+      return "epilator";
+    }
+    if (
+      text.includes("مكواة شعر") ||
+      text.includes("مكواه شعر") ||
+      text.includes("ويفي") ||
+      text.includes("straightener") ||
+      text.includes("curler")
+    ) {
+      return "hairstraightener";
+    }
+    return "beauty";
+  }
+
+  function isBeautyOrAppliance(item) {
+    const activeOk = String(item.active ?? "TRUE").toUpperCase() !== "FALSE";
+    if (!activeOk) return false;
+
+    const text = `${item.category || ""} ${item.title || ""}`.toLowerCase();
+    const keywords = [
+      "كهربائ",
+      "تجميل",
+      "عناية",
+      "استشوار",
+      "مجفف",
+      "مكواة",
+      "مكواه",
+      "إزالة الشعر",
+      "ازالة الشعر",
+      "بشرة",
+      "وجه",
+      "شعر",
+      "ويفي",
+      "ليزر",
+      "بخار"
+    ];
+    return keywords.some((kw) => text.includes(kw));
+  }
+
+  function getSourceProducts() {
+    // يلتقط مصفوفة منتجات عامة إن وُجدت في الصفحة دون التعديل على كودك
+    const candidateArrays = [
+      window.products,
+      window.allProducts,
+      window.items,
+      window.catalog
+    ];
+    for (const arr of candidateArrays) {
+      if (Array.isArray(arr) && arr.length > 0) {
+        return arr;
+      }
+    }
+    return FALLBACK_ITEMS;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderWidget(activeSub = "all") {
+    const container = document.getElementById(CONTAINER_ID);
+    if (!container) return;
+
+    const rawProducts = getSourceProducts();
+    const filteredPool = rawProducts.filter(isBeautyOrAppliance);
+    const items =
+      activeSub === "all"
+        ? filteredPool
+        : filteredPool.filter((p) => detectSubcategory(p) === activeSub);
+
+    const tabsHtml = SUBCATEGORIES.map((sub) => {
+      const isActive = sub.key === activeSub;
+      return `
+        <button
+          type="button"
+          data-subkey="${sub.key}"
+          style="
+            padding:8px 14px;
+            border-radius:20px;
+            border:1px solid ${isActive ? "#1f1f1f" : "#d8d8d8"};
+            background:${isActive ? "#1f1f1f" : "#fff"};
+            color:${isActive ? "#fff" : "#222"};
+            font-size:13px;
+            font-weight:${isActive ? "700" : "500"};
+            cursor:pointer;
+          "
+        >${sub.label}</button>
+      `;
+    }).join("");
+
+    const cardsHtml = items.length
+      ? items
+          .map((item) => {
+            const subLabel =
+              SUBCATEGORIES.find((s) => s.key === detectSubcategory(item))?.label ||
+              "أجهزة تجميل وعناية";
+            const isOwn = String(item.type || "").toLowerCase() === "own";
+            const actionBtn = isOwn
+              ? `<span style="display:inline-block;padding:6px 12px;border-radius:8px;background:#f3f4f6;color:#111;font-size:12px;font-weight:600;">متاح للطلب (مخزون: ${escapeHtml(item.stock ?? "متاح")})</span>`
+              : `<a href="${escapeHtml(item.link || "#")}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:7px 14px;border-radius:8px;background:#1f1f1f;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">عرض المنتج</a>`;
+
+            return `
+              <div style="border:1px solid #e6e6e6;border-radius:12px;padding:14px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="font-size:11px;color:#666;margin-bottom:6px;">${escapeHtml(subLabel)}</div>
+                  <div style="font-size:14px;font-weight:700;color:#1a1a1a;line-height:1.45;margin-bottom:8px;">${escapeHtml(item.title)}</div>
+                  <div style="font-size:14px;font-weight:700;color:#0f5132;">${escapeHtml(item.price)} ج.م</div>
+                </div>
+                <div>${actionBtn}</div>
+              </div>
+            `;
+          })
+          .join("")
+      : `<div style="grid-column:1/-1;padding:18px;border:1px dashed #ccc;border-radius:10px;text-align:center;color:#666;font-size:13px;">لا توجد منتجات مسجلة في هذا القسم الفرعي حالياً.</div>`;
+
+    container.innerHTML = `
+      <section dir="rtl" style="margin:20px 0;padding:16px;border:1px solid #e5e7eb;border-radius:14px;background:#fafafa;font-family:inherit;">
+        <div style="margin-bottom:12px;">
+          <h2 style="margin:0 0 4px;font-size:18px;color:#111;">الأجهزة الكهربائية وأدوات التجميل</h2>
+          <p style="margin:0;font-size:13px;color:#555;">اختاري القسم الفرعي المناسب لتصفح المنتجات بسهولة</p>
+        </div>
+        <div class="anaqti-subcat-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          ${tabsHtml}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;">
+          ${cardsHtml}
+        </div>
+      </section>
+    `;
+
+    container.querySelectorAll("[data-subkey]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        renderWidget(btn.getAttribute("data-subkey"));
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderWidget("all");
+  });
+})();
 </body>
 </html>
