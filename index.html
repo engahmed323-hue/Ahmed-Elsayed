@@ -1308,7 +1308,7 @@
             });
         })();
     </script>
-   <!-- ===== بداية نظام السلة الأيقونية وأرقام الواتساب وخصم المخزون (بلوك مستقل) ===== -->
+  <!-- ===== بداية نظام السلة الأيقونية وأرقام الواتساب وخصم المخزون (بلوك مستقل) ===== -->
 <style>
   #anaqti-fab-btn {
     position: fixed;
@@ -1419,11 +1419,11 @@
     { label: "واتساب 2 — 201114181898", number: "201114181898" }
   ];
 
-  const CART_KEY = "anaqti_cart_items_v3";
-  const COMMITTED_STOCK_KEY = "anaqti_committed_stock_v3";
+  const CART_KEY = "anaqti_cart_items_v4";
+  const COMMITTED_STOCK_KEY = "anaqti_committed_stock_v4";
 
   let cart = [];
-  let committedStock = {}; // الرصيد المثبت بعد الإرسال للواتساب
+  let committedStock = {};
   let showWaChoices = false;
 
   function loadState() {
@@ -1465,7 +1465,18 @@
     return getProductsPool().find((p) => String(p.id) === String(id)) || null;
   }
 
-  // السلة مفعلة فقط للمنتجات الخاصة (عمود L = type = خاص)
+  function findProductForCard(card, fallbackIndex) {
+    const pool = getProductsPool();
+    if (!pool.length) return null;
+    const cardTitle = (card.querySelector(".product-title")?.textContent || "").trim();
+    if (cardTitle) {
+      const byTitle = pool.find((p) => String(p.title || p.name || "").trim() === cardTitle);
+      if (byTitle) return byTitle;
+    }
+    return pool[fallbackIndex] || null;
+  }
+
+  // السلة مفعلة فقط للمنتجات التي عمود type فيها = خاص
   function isOwnStockProduct(product) {
     if (!product) return false;
     const rawType = String(product.type ?? product.Type ?? "").trim().toLowerCase();
@@ -1478,7 +1489,6 @@
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
   }
 
-  // الرصيد الأساسي بعد تثبيت أي طلبات سابقة للواتساب
   function getBaseStock(productId) {
     const product = getProductById(productId);
     if (!isOwnStockProduct(product)) return 0;
@@ -1492,13 +1502,11 @@
     return init;
   }
 
-  // الكمية الموجودة حالياً في السلة لهذا المنتج
   function getQtyInCart(productId) {
     const found = cart.find((item) => String(item.id) === String(productId));
     return found ? Number(found.qty) || 0 : 0;
   }
 
-  // المتاح الظاهر على الكارت بجانب "أضف للسلة" (يُخصم فوراً عند الإضافة للسلة)
   function getDisplayAvailableStock(productId) {
     const base = getBaseStock(productId);
     const inCart = getQtyInCart(productId);
@@ -1584,7 +1592,6 @@
       `الإجمالي النقدي: ${total.toLocaleString("ar-EG")} ج.م`
     ].join("\n");
 
-    // تثبيت الخصم في الرصيد الأساسي وتفريغ السلة
     cart.forEach((item) => {
       const product = getProductById(item.id);
       if (!isOwnStockProduct(product)) return;
@@ -1714,26 +1721,22 @@
     const grid = document.getElementById("productsGrid");
     if (!grid) return;
 
-    const pool = getProductsPool();
     const cards = grid.querySelectorAll(".product-card");
 
     cards.forEach((card, idx) => {
-      const product = pool[idx];
-      if (!product) return;
+      const product = findProductForCard(card, idx);
+      const existingRow = card.querySelector(".anaqti-card-cart-row");
 
-      const pid = product.id != null ? String(product.id) : String(idx + 1);
+      if (!product || !isOwnStockProduct(product)) {
+        if (existingRow) existingRow.remove();
+        return;
+      }
+
+      const pid = String(product.id ?? idx + 1);
       card.setAttribute("data-pid", pid);
 
       const buyBtn = card.querySelector("a.buy-btn, .buy-btn");
       if (!buyBtn || !buyBtn.parentElement) return;
-
-      const existingRow = card.querySelector(".anaqti-card-cart-row");
-
-      // السلة مفعلة فقط للمنتجات التي type فيها = خاص
-      if (!isOwnStockProduct(product)) {
-        if (existingRow) existingRow.remove();
-        return;
-      }
 
       const availNow = getDisplayAvailableStock(pid);
       const stockText = availNow > 0 ? `متاح: ${availNow}` : "نفد المخزون";
@@ -1747,7 +1750,6 @@
         addBtn.type = "button";
         addBtn.className = "anaqti-card-add-btn";
         addBtn.textContent = "أضف للسلة 🛍️";
-        addBtn.addEventListener("click", () => addToCart(pid, 1));
 
         const stockPill = document.createElement("span");
         stockPill.className = "anaqti-card-stock-pill";
@@ -1757,10 +1759,17 @@
         buyBtn.insertAdjacentElement("afterend", row);
       }
 
-      const stockPill = row.querySelector(".anaqti-card-stock-pill");
       const addBtn = row.querySelector(".anaqti-card-add-btn");
-      if (stockPill) stockPill.textContent = stockText;
-      if (addBtn) addBtn.disabled = availNow <= 0;
+      const stockPill = row.querySelector(".anaqti-card-stock-pill");
+
+      if (addBtn) {
+        addBtn.dataset.pid = pid;
+        addBtn.onclick = () => addToCart(addBtn.dataset.pid, 1);
+        addBtn.disabled = availNow <= 0;
+      }
+      if (stockPill) {
+        stockPill.textContent = stockText;
+      }
     });
   }
 
@@ -1794,6 +1803,6 @@
   });
 })();
 </script>
-<!-- ===== نهاية نظام السلة الأيقونية وأرقام الواتساب وخصم المخزون (بلوك مستقل) ===== -->=== -->
+<!-- ===== نهاية نظام السلة الأيقونية وأرقام الواتساب وخصم المخزون (بلوك مستقل) ===== -->
 </body>
 </html>
