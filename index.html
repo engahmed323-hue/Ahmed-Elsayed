@@ -577,9 +577,6 @@
             </div>
 
             <div id="productsGrid" class="products-grid"></div>
-<!-- ===== بداية مكان السلة والواتساب وخصم المخزون ===== -->
-            <div id="anaqti-cart-widget"></div>
-            <!-- ===== نهاية مكان السلة والواتساب وخصم المخزون ===== -->
             <div id="noResults" class="empty-box hidden">
                 <div style="font-size:32px; margin-bottom:8px;">🧸♡</div>
                 <div style="font-weight:800; color:#881337; font-size:16px;">مفيش منتجات في الفرع ده حالياً.</div>
@@ -1311,31 +1308,134 @@
             });
         })();
     </script>
-    <!-- ===== بداية إضافة كود السلة والواتساب وخصم المخزون (بلوك مستقل) ===== -->
-<div id="anaqti-cart-widget"></div>
+   <!-- ===== بداية نظام السلة الأيقونية وأرقام الواتساب وخصم المخزون (بلوك مستقل) ===== -->
+<style>
+  #anaqti-fab-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    border: 2px solid #fbcfe8;
+    background: linear-gradient(90deg, #ec4899, #f43f5e);
+    color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(236, 72, 153, 0.35);
+  }
+  #anaqti-fab-count {
+    background: #fff;
+    color: #db2777;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  #anaqti-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(76, 5, 25, 0.52);
+    display: none;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 18px;
+  }
+  #anaqti-drawer-backdrop.open {
+    display: flex;
+  }
+  #anaqti-drawer-panel {
+    width: 100%;
+    max-width: 440px;
+    max-height: 84vh;
+    overflow-y: auto;
+    background: #fff;
+    border: 2px solid #f9a8d4;
+    border-radius: 26px;
+    padding: 18px;
+    color: #4c0519;
+    font-family: 'Tajawal', sans-serif;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
+  }
+  .anaqti-card-cart-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .anaqti-card-add-btn {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #f472b6;
+    background: #fdf2f8;
+    color: #be185d;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .anaqti-card-add-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .anaqti-card-stock-pill {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #fce7f3;
+    border: 1px solid #f9a8d4;
+    color: #881337;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+</style>
+
+<button type="button" id="anaqti-fab-btn" aria-label="فتح السلة">
+  <span>🛍️ السلة</span>
+  <span id="anaqti-fab-count">0</span>
+</button>
+
+<div id="anaqti-drawer-backdrop">
+  <div id="anaqti-drawer-panel" dir="rtl"></div>
+</div>
 
 <script>
 (() => {
   const WHATSAPP_NUMBERS = [
-    { label: "واتساب 1 (201142892024)", number: "201142892024" },
-    { label: "واتساب 2 (201114181898)", number: "201114181898" }
+    { label: "واتساب 1 — 201142892024", number: "201142892024" },
+    { label: "واتساب 2 — 201114181898", number: "201114181898" }
   ];
 
-  const CART_KEY = "anaqti_cart_v2";
-  const STOCK_KEY = "anaqti_stock_remaining_v2";
-  const CONTAINER_ID = "anaqti-cart-widget";
+  const CART_KEY = "anaqti_icon_cart_v2";
+  const STOCK_KEY = "anaqti_icon_stock_v2";
 
   let cart = [];
   let remainingStock = {};
+  let showWaChoices = false;
 
   function loadState() {
     try {
       cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+      if (!Array.isArray(cart)) cart = [];
     } catch {
       cart = [];
     }
     try {
       remainingStock = JSON.parse(localStorage.getItem(STOCK_KEY) || "{}");
+      if (!remainingStock || typeof remainingStock !== "object") remainingStock = {};
     } catch {
       remainingStock = {};
     }
@@ -1348,173 +1448,156 @@
     } catch (_) {}
   }
 
-  function parsePriceNumber(priceVal) {
-    const num = parseFloat(String(priceVal ?? "0").replace(/[^0-9.]/g, ""));
+  function parsePrice(val) {
+    const num = parseFloat(String(val ?? "0").replace(/[^0-9.]/g, ""));
     return Number.isFinite(num) ? num : 0;
   }
 
   function getProductsPool() {
     const pools = [window.allProducts, window.products, window.items, window.catalog];
-    for (const pool of pools) {
-      if (Array.isArray(pool) && pool.length) return pool;
+    for (const p of pools) {
+      if (Array.isArray(p) && p.length) return p;
     }
     return [];
   }
 
   function getProductById(id) {
-    const pool = getProductsPool();
-    return pool.find((p) => String(p.id) === String(id)) || null;
+    return getProductsPool().find((p) => String(p.id) === String(id)) || null;
   }
 
-  function isOwnProduct(product) {
+  function hasAffiliateLink(product) {
     if (!product) return false;
-    const typeVal = String(product.type || product.source || product.owner || "").trim().toLowerCase();
-    if (["own", "store", "خاص", "مخزون", "متجر"].includes(typeVal)) return true;
-    if (["affiliate", "عمولة", "افيلييت", "أفيلييت"].includes(typeVal)) return false;
-    return Number.isFinite(Number(product.stock));
+    const rawLink = String(
+      product.affiliateUrl ?? product.affiliate_url ?? product.link ?? product.url ?? ""
+    ).trim();
+    return rawLink !== "" && rawLink !== "#" && rawLink.toLowerCase() !== "null" && rawLink.toLowerCase() !== "undefined";
   }
 
+  function isOwnWarehouseType(product) {
+    if (!product) return false;
+    const rawType = String(product.type ?? product.Type ?? "").trim().toLowerCase();
+    return ["خاص", "مخزون", "مخازن خاص", "مخزن خاص", "own", "store", "warehouse", "private"].includes(rawType);
+  }
+
+  // السلة مفعلة فقط للمنتجات الخاصة (عمود L = type) وغير مفعلة عند وجود affiliateUrl (عمود K)
+  function isCartEnabledForProduct(product) {
+    if (!product) return false;
+    if (hasAffiliateLink(product)) return false;
+    return isOwnWarehouseType(product);
+  }
+
+  // قراءة الرصيد من عمود M بعنوان stock
   function getInitialStock(product) {
-    const raw = Number(product?.stock);
-    return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
+    const raw = product?.stock ?? product?.Stock;
+    const parsed = parseInt(String(raw ?? "").replace(/[^0-9-]/g, ""), 10);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
   }
 
   function getAvailableStock(productId) {
     const product = getProductById(productId);
-    if (!product) return 0;
-    if (!isOwnProduct(product)) return Infinity;
+    if (!isCartEnabledForProduct(product)) return 0;
 
-    const id = String(product.id);
-    if (Object.prototype.hasOwnProperty.call(remainingStock, id)) {
-      return Math.max(0, Number(remainingStock[id]) || 0);
+    const key = String(productId);
+    if (Object.prototype.hasOwnProperty.call(remainingStock, key)) {
+      return Math.max(0, Number(remainingStock[key]) || 0);
     }
-    const initStock = getInitialStock(product);
-    remainingStock[id] = initStock;
-    return initStock;
-  }
-
-  function deductStock(productId, qtyToDeduct) {
-    const product = getProductById(productId);
-    if (!product || !isOwnProduct(product)) return false;
-
-    const id = String(product.id);
-    const currentAvail = getAvailableStock(id);
-    const amount = Math.max(0, Number(qtyToDeduct) || 0);
-    const nextStock = Math.max(0, currentAvail - amount);
-
-    remainingStock[id] = nextStock;
+    const init = getInitialStock(product);
+    remainingStock[key] = init;
     saveState();
-    renderCart();
-    return true;
-  }
-
-  function resetStock(productId = null) {
-    if (productId !== null && productId !== undefined) {
-      const p = getProductById(productId);
-      if (p && isOwnProduct(p)) {
-        remainingStock[String(p.id)] = getInitialStock(p);
-      }
-    } else {
-      remainingStock = {};
-    }
-    saveState();
-    renderCart();
+    return init;
   }
 
   function addToCart(productId, qty = 1) {
     const product = getProductById(productId);
-    if (!product) return;
+    if (!isCartEnabledForProduct(product)) {
+      alert("السلة مفعلة فقط للمنتجات الخاصة بالمخزون وليست لمنتجات الروابط.");
+      return;
+    }
 
     const id = String(product.id);
-    const own = isOwnProduct(product);
-    const avail = own ? getAvailableStock(id) : Infinity;
-
+    const avail = getAvailableStock(id);
     const existing = cart.find((item) => String(item.id) === id);
-    const currentInCart = existing ? existing.qty : 0;
-    const requested = Math.max(1, Number(qty) || 1);
+    const currentQty = existing ? existing.qty : 0;
+    const addAmount = Math.max(1, Number(qty) || 1);
 
-    if (own) {
-      if (avail <= 0) {
-        alert("هذا المنتج نفد من المخزن حالياً.");
-        return;
-      }
-      if (currentInCart + requested > avail) {
-        alert(`المتاح في المخزن (${avail}) فقط ولا يمكن تجاوزه.`);
-        return;
-      }
+    if (avail <= 0) {
+      alert("هذا المنتج نفد من المخزن حالياً.");
+      return;
     }
+    if (currentQty + addAmount > avail) {
+      alert(`المتاح في المخزن (${avail}) قطعة فقط.`);
+      return;
+    }
+
+    const title = product.title || product.name || `منتج #${id}`;
+    const price = parsePrice(product.price);
 
     if (existing) {
-      existing.qty += requested;
+      existing.qty += addAmount;
     } else {
-      cart.push({
-        id,
-        title: product.title || product.name || "منتج",
-        price: parsePriceNumber(product.price),
-        qty: requested,
-        isOwn: own
-      });
+      cart.push({ id, title, price, qty: addAmount });
     }
 
+    // إزالة أي عناصر غير مؤهلة للسلة إن وُجدت
+    cart = cart.filter((item) => isCartEnabledForProduct(getProductById(item.id)));
+
+    showWaChoices = false;
     saveState();
-    renderCart();
+    syncAllUI();
   }
 
-  function updateQty(id, delta) {
+  function changeQty(id, delta) {
     const idx = cart.findIndex((item) => String(item.id) === String(id));
     if (idx === -1) return;
 
     const item = cart[idx];
     const nextQty = item.qty + delta;
-
     if (nextQty <= 0) {
       cart.splice(idx, 1);
       saveState();
-      renderCart();
+      syncAllUI();
       return;
     }
 
-    if (item.isOwn) {
-      const avail = getAvailableStock(id);
-      if (nextQty > avail) {
-        alert(`الحد الأقصى المتاح في المخزن هو ${avail}.`);
-        return;
-      }
+    const avail = getAvailableStock(id);
+    if (nextQty > avail) {
+      alert(`الحد الأقصى المتاح في المخزن هو ${avail}.`);
+      return;
     }
 
     item.qty = nextQty;
     saveState();
-    renderCart();
+    syncAllUI();
   }
 
-  function removeFromCart(id) {
+  function removeItem(id) {
     cart = cart.filter((item) => String(item.id) !== String(id));
     saveState();
-    renderCart();
+    syncAllUI();
   }
 
-  function applyCartStockDeduction() {
+  function deductStockAutomatically() {
     cart.forEach((item) => {
-      if (item.isOwn) {
-        const currentAvail = getAvailableStock(item.id);
-        remainingStock[String(item.id)] = Math.max(0, currentAvail - item.qty);
-      }
+      const product = getProductById(item.id);
+      if (!isCartEnabledForProduct(product)) return;
+      const currentAvail = getAvailableStock(item.id);
+      remainingStock[String(item.id)] = Math.max(0, currentAvail - item.qty);
     });
   }
 
-  function sendOrderToWhatsApp() {
-    if (!cart.length) {
-      alert("السلة فارغة حالياً.");
-      return;
-    }
+  function checkoutViaWhatsApp(waNumber) {
+    if (!cart.length) return;
 
     for (const item of cart) {
-      if (item.isOwn) {
-        const avail = getAvailableStock(item.id);
-        if (item.qty > avail) {
-          alert(`الكمية المطلوبة للمنتج "${item.title}" تتجاوز المتاح في المخزن (${avail}).`);
-          return;
-        }
+      const product = getProductById(item.id);
+      if (!isCartEnabledForProduct(product)) {
+        alert(`المنتج "${item.title}" غير مؤهل للطلب عبر السلة.`);
+        return;
+      }
+      const avail = getAvailableStock(item.id);
+      if (item.qty > avail) {
+        alert(`الكمية المطلوبة للمنتج "${item.title}" أكبر من المتاح في المخزن (${avail}).`);
+        return;
       }
     }
 
@@ -1524,22 +1607,21 @@
         `${i + 1}. ${item.title} × ${item.qty} = ${(item.price * item.qty).toLocaleString("ar-EG")} ج.م`
     );
 
-    const message = [
+    const text = [
       "مرحباً متجر أناقتي 💗",
-      "تفاصيل الطلب:",
+      "طلب جديد (مخزون خاص):",
       ...lines,
-      `الإجمالي: ${total.toLocaleString("ar-EG")} ج.م`
+      `الإجمالي النقدي: ${total.toLocaleString("ar-EG")} ج.م`
     ].join("\n");
 
-    applyCartStockDeduction();
+    deductStockAutomatically();
     cart = [];
+    showWaChoices = false;
     saveState();
-    renderCart();
+    syncAllUI();
 
-    const selectedWa =
-      document.getElementById("anaqti-wa-select")?.value || WHATSAPP_NUMBERS[0].number;
-    const waUrl = `https://wa.me/${selectedWa}?text=${encodeURIComponent(message)}`;
-    window.open(waUrl, "_blank", "noopener,noreferrer");
+    const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   function escapeHtml(str) {
@@ -1550,166 +1632,79 @@
       .replace(/"/g, "&quot;");
   }
 
-  function renderCart() {
-    const box = document.getElementById(CONTAINER_ID);
-    if (!box) return;
+  function updateFabCounter() {
+    const countEl = document.getElementById("anaqti-fab-count");
+    if (!countEl) return;
+    const validCart = cart.filter((item) => isCartEnabledForProduct(getProductById(item.id)));
+    const totalCount = validCart.reduce((sum, item) => sum + item.qty, 0);
+    countEl.textContent = String(totalCount);
+  }
 
-    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+  function renderDrawer() {
+    const panel = document.getElementById("anaqti-drawer-panel");
+    if (!panel) return;
 
-    const rowsHtml = cart.length
+    cart = cart.filter((item) => isCartEnabledForProduct(getProductById(item.id)));
+    const totalCash = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+    const itemsHtml = cart.length
       ? cart
           .map((item) => {
-            const avail = item.isOwn ? getAvailableStock(item.id) : null;
-            const stockBadge = item.isOwn
-              ? `<span style="background:#fce7f3;color:#9d174d;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">المتاح في المخزن: ${avail}</span>`
-              : `<span style="background:#fff1f2;color:#be123c;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">منتج عمولة</span>`;
-
+            const avail = getAvailableStock(item.id);
             return `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #fce7f3;flex-wrap:wrap;">
-                <div style="flex:1;min-width:190px;">
-                  <div style="font-weight:800;font-size:13px;color:#4c0519;margin-bottom:4px;">${escapeHtml(item.title)}</div>
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#db2777;">
-                    <span>${item.price.toLocaleString("ar-EG")} ج.م × ${item.qty}</span>
-                    ${stockBadge}
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #fce7f3;">
+                <div style="flex:1;">
+                  <div style="font-size:13px;font-weight:800;color:#4c0519;">
+                    ${escapeHtml(item.title)}
+                    <span style="color:#9d174d;font-size:11px;font-weight:700;">(متاح: ${avail})</span>
+                  </div>
+                  <div style="font-size:12px;color:#db2777;font-weight:700;margin-top:2px;">
+                    ${item.price.toLocaleString("ar-EG")} ج.م × ${item.qty} = ${(item.price * item.qty).toLocaleString("ar-EG")} ج.م
                   </div>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <button type="button" data-dec="${escapeHtml(item.id)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">-</button>
-                  <span style="min-width:20px;text-align:center;font-size:13px;font-weight:800;">${item.qty}</span>
-                  <button type="button" data-inc="${escapeHtml(item.id)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">+</button>
-                  <button type="button" data-rem="${escapeHtml(item.id)}" style="border:none;background:#ffe4ef;color:#be123c;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;cursor:pointer;">حذف</button>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <button type="button" data-qdec="${escapeHtml(item.id)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">-</button>
+                  <span style="min-width:18px;text-align:center;font-size:13px;font-weight:800;">${item.qty}</span>
+                  <button type="button" data-qinc="${escapeHtml(item.id)}" style="width:26px;height:26px;border-radius:8px;border:1px solid #f9a8d4;background:#fff;cursor:pointer;font-weight:800;">+</button>
+                  <button type="button" data-qdel="${escapeHtml(item.id)}" style="border:none;background:#ffe4ef;color:#be123c;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer;">حذف</button>
                 </div>
               </div>
             `;
           })
           .join("")
-      : `<div style="padding:14px 0;text-align:center;font-size:13px;color:#9d174d;">السلة فارغة حالياً 🩷</div>`;
+      : `<div style="text-align:center;padding:20px 10px;color:#9d174d;font-size:13px;font-weight:700;">السلة فارغة حالياً 🩷</div>`;
 
-    const waOptionsHtml = WHATSAPP_NUMBERS.map(
-      (w) => `<option value="${escapeHtml(w.number)}">${escapeHtml(w.label)}</option>`
-    ).join("");
-
-    box.innerHTML = `
-      <section dir="rtl" style="margin:24px auto;max-width:720px;background:#fff;border:2px solid #f9a8d4;border-radius:26px;padding:18px;box-shadow:0 10px 24px rgba(244,114,182,0.12);font-family:inherit;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
-          <h3 style="margin:0;font-size:17px;color:#db2777;">سلة المشتريات والمخزون 🛍️</h3>
-          <span style="font-size:12px;font-weight:800;color:#881337;">إجمالي القطع: ${totalCount}</span>
+    const waButtonsHtml = showWaChoices && cart.length
+      ? `
+        <div style="margin-top:12px;padding:12px;border-radius:16px;background:#fdf2f8;border:1.5px solid #f9a8d4;display:grid;gap:8px;">
+          <div style="font-size:12px;font-weight:800;color:#881337;">اختاري رقم الواتساب (يخصم من المخزون فوراً):</div>
+          ${WHATSAPP_NUMBERS.map(
+            (w) => `
+              <button type="button" data-wa="${escapeHtml(w.number)}" style="padding:10px 14px;border:none;border-radius:999px;background:#16a34a;color:#fff;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:800;cursor:pointer;">
+                ${escapeHtml(w.label)} 💬
+              </button>
+            `
+          ).join("")}
         </div>
+      `
+      : "";
 
-        <div>${rowsHtml}</div>
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #fce7f3;">
+        <h3 style="margin:0;font-size:17px;font-weight:800;color:#db2777;">سلة المشتريات 🛍️</h3>
+        <button type="button" id="anaqti-close-drawer" style="border:1px solid #fbcfe8;background:#fff1f2;color:#be123c;border-radius:999px;padding:4px 12px;font-family:'Tajawal',sans-serif;font-size:12px;font-weight:800;cursor:pointer;">إغلاق</button>
+      </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;">
-          <label style="font-size:12px;font-weight:800;color:#881337;display:flex;align-items:center;gap:6px;">
-            <span>رقم الواتساب:</span>
-            <select id="anaqti-wa-select" style="padding:7px 10px;border-radius:12px;border:1.5px solid #f9a8d4;background:#fdf2f8;color:#4c0519;font-family:inherit;font-size:12px;font-weight:700;">
-              ${waOptionsHtml}
-            </select>
-          </label>
-          <button type="button" id="anaqti-reset-stock" style="padding:6px 12px;border-radius:999px;border:1px solid #fecdd3;background:#fff1f2;color:#be123c;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">
-            استعادة رصيد المخزون
-          </button>
-        </div>
+      <div style="margin-top:6px;">${itemsHtml}</div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1.5px solid #fbcfe8;flex-wrap:wrap;">
-          <strong style="font-size:15px;color:#4c0519;">الإجمالي: ${total.toLocaleString("ar-EG")} ج.م</strong>
-          <button type="button" id="anaqti-wa-checkout" style="padding:10px 18px;border:none;border-radius:999px;background:linear-gradient(90deg,#ec4899,#f43f5e);color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 14px rgba(236,72,153,0.24);">
-            إرسال الطلب وخصم المخزون 💬
-          </button>
-        </div>
-      </section>
-    `;
+      <div style="margin-top:14px;padding-top:12px;border-top:1.5px solid #fbcfe8;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:14px;font-weight:800;color:#881337;">الإجمالي النقدي:</span>
+        <strong style="font-size:17px;font-weight:800;color:#db2777;">${totalCash.toLocaleString("ar-EG")} ج.م</strong>
+      </div>
 
-    box.querySelectorAll("[data-inc]").forEach((btn) =>
-      btn.addEventListener("click", () => updateQty(btn.getAttribute("data-inc"), 1))
-    );
-    box.querySelectorAll("[data-dec]").forEach((btn) =>
-      btn.addEventListener("click", () => updateQty(btn.getAttribute("data-dec"), -1))
-    );
-    box.querySelectorAll("[data-rem]").forEach((btn) =>
-      btn.addEventListener("click", () => removeFromCart(btn.getAttribute("data-rem")))
-    );
-    box.querySelector("#anaqti-wa-checkout")?.addEventListener("click", sendOrderToWhatsApp);
-    box.querySelector("#anaqti-reset-stock")?.addEventListener("click", () => resetStock(null));
-  }
-
-  window.anaqtiCart = {
-    add: addToCart,
-    remove: removeFromCart,
-    deduct: deductStock,
-    resetStock,
-    getStock: (id) => getAvailableStock(id),
-    getCart: () => [...cart],
-    refresh: renderCart
-  };
-
-  document.addEventListener("DOMContentLoaded", () => {
-    loadState();
-    renderCart();
-  });
-})();
-</script>
-<!-- ===== نهاية إضافة كود السلة والواتساب وخصم المخزون (بلوك مستقل) ===== -->
-    <!-- ===== بداية إضافة زر أضف للسلة تحت اشتري الآن داخل كل كارت منتج (بلوك مستقل) ===== -->
-<script>
-(() => {
-  function attachAddToCartButtons() {
-    const grid = document.getElementById("productsGrid");
-    if (!grid) return;
-
-    const cards = grid.querySelectorAll(".product-card");
-    cards.forEach((card, index) => {
-      if (card.querySelector(".anaqti-card-add-btn")) return;
-
-      const buyLink = card.querySelector("a.buy-btn, .buy-btn");
-      if (!buyLink || !buyLink.parentElement) return;
-
-      const pool = window.allProducts || window.products || window.items || window.catalog || [];
-      const matchedProduct = pool[index];
-      const productId = matchedProduct && matchedProduct.id != null
-        ? String(matchedProduct.id)
-        : String(index + 1);
-
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "anaqti-card-add-btn";
-      addBtn.textContent = "أضف للسلة 🛍️";
-      addBtn.style.cssText = [
-        "display:block",
-        "width:100%",
-        "margin-top:8px",
-        "padding:10px 14px",
-        "border-radius:999px",
-        "border:1.5px solid #f472b6",
-        "background:#fdf2f8",
-        "color:#be185d",
-        "font-family:inherit",
-        "font-size:13px",
-        "font-weight:800",
-        "cursor:pointer"
-      ].join(";");
-
-      addBtn.addEventListener("click", () => {
-        if (window.anaqtiCart && typeof window.anaqtiCart.add === "function") {
-          window.anaqtiCart.add(productId, 1);
-        }
-      });
-
-      buyLink.insertAdjacentElement("afterend", addBtn);
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    attachAddToCartButtons();
-
-    const grid = document.getElementById("productsGrid");
-    if (grid && typeof MutationObserver !== "undefined") {
-      const observer = new MutationObserver(() => attachAddToCartButtons());
-      observer.observe(grid, { childList: true, subtree: true });
-    }
-  });
-})();
-</script>
+      ${
+        cart.length
+          ? `<button type="button" id
 <!-- ===== نهاية إضافة زر أضف للسلة تحت اشتري الآن داخل كل كارت منتج (بلوك مستقل) ===== -->
 </body>
 </html>
