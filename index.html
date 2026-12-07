@@ -352,7 +352,7 @@
             padding: 4px 10px;
             border-radius: 999px;
         }
-        .card- {
+        .card-body {
             padding: 14px 16px 10px;
         }
         .product-title {
@@ -382,6 +382,9 @@
         }
         .card-footer {
             padding: 0 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
         .buy-btn {
             display: block;
@@ -394,7 +397,25 @@
             font-size: 13px;
             padding: 11px 14px;
             border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
             box-shadow: 0 6px 14px rgba(236, 72, 153, 0.24);
+        }
+        .extras-btn {
+            width: 100%;
+            background: #fdf2f8;
+            color: #9d174d;
+            border: 1.5px solid #f9a8d4;
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .extras-btn:hover {
+            background: #fce7f3;
         }
 
         .empty-box {
@@ -451,8 +472,10 @@
             background: #fff;
             border: 2px solid #fbcfe8;
             border-radius: 28px;
-            max-width: 480px;
+            max-width: 520px;
             width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
             padding: 24px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
         }
@@ -471,7 +494,7 @@
         .hidden { display: none !important; }
     </style>
 </head>
-<>
+<body>
 
     <!-- قلوب ودباديب ناعمة في الخلفية -->
     <div class="bg-decor">
@@ -497,7 +520,7 @@
 
             <div class="search-box">
                 <input type="text" id="searchInput" onkeyup="filterProducts()" class="search-input"
-                    placeholder="ابحثي عن لانجيري، فضة، دهب صيني، كريم، شامبو... 🩷">
+                    placeholder="ابحثي عن لانجيري، فضة، استشوار، مكواة شعر، كريم... 🩷">
                 <span class="search-icon">♡</span>
             </div>
         </div>
@@ -525,6 +548,7 @@
                 <button type="button" data-cat="accessories" onclick="selectMainCategory('accessories')" class="cat-btn">إكسسوارات ♡</button>
                 <button type="button" data-cat="makeup" onclick="selectMainCategory('makeup')" class="cat-btn">مستحضرات تجميل 🧸</button>
                 <button type="button" data-cat="care" onclick="selectMainCategory('care')" class="cat-btn">عناية بالبشرة والشعر 🩷</button>
+                <button type="button" data-cat="appliances" onclick="selectMainCategory('appliances')" class="cat-btn">أجهزة كهربائية وأدوات تجميل ✨</button>
                 <button type="button" data-cat="perfumes" onclick="selectMainCategory('perfumes')" class="cat-btn">عطور ومعطرات ♥</button>
                 <button type="button" data-cat="bags_shoes" onclick="selectMainCategory('bags_shoes')" class="cat-btn">شنط وأحذية 🎀</button>
                 <button type="button" data-cat="detergents" onclick="selectMainCategory('detergents')" class="cat-btn">منظفات وعناية منزلية 🧼</button>
@@ -575,7 +599,7 @@
                 أحلى اختيارات مشتريات البنات والمنزل في مكان واحد بكل حب ونعومة 🧸💗
             </p>
             <div style="border-top:1px solid rgba(251,207,232,0.2); padding-top:12px; font-size:12px; color:#f9a8d4;">
-                &copy; 2026 جميع الحقوق محفوظة لـ متجر أناقتي 
+                &copy; 2026 جميع الحقوق محفوظة لـ متجر أناقتي
             </div>
         </div>
     </footer>
@@ -583,8 +607,8 @@
     <!-- من نحن -->
     <div id="aboutModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('aboutModal')">
         <div class="modal-card">
-            <h3>🧸 من نحن - أناقتي </h3>
-            <p>متجر "أناقتي " منصة مبهجة لترشيح أحلى مشتريات البنات من لانجيري، وإكسسوارات فضة ودهب صيني، ومستحضرات تجميل، وعناية بالبشرة والشعر، وعطور، وشنط وأحذية، ومنظفات.</p>
+            <h3>🧸 من نحن - أناقتي</h3>
+            <p>متجر "أناقتي" منصة مبهجة لترشيح أحلى مشتريات البنات من لانجيري، وإكسسوارات فضة ودهب صيني، ومستحضرات تجميل، وعناية بالبشرة والشعر، وأجهزة كهربائية وأدوات تجميل، وعطور، وشنط وأحذية، ومنظفات.</p>
             <button type="button" onclick="closeModal('aboutModal')" class="buy-btn">إغلاق 🩷</button>
         </div>
     </div>
@@ -593,8 +617,16 @@
     <div id="privacyModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('privacyModal')">
         <div class="modal-card">
             <h3>💗 سياسة الخصوصية</h3>
-            <p>نحن في "أناقتي " نحترم خصوصيتك بالكامل ولا نجمع أي بيانات مالية أو بطاقات دفع داخل الموقع.</p>
+            <p>نحن في "أناقتي" نحترم خصوصيتك بالكامل ولا نجمع أي بيانات مالية أو بطاقات دفع داخل الموقع.</p>
             <button type="button" onclick="closeModal('privacyModal')" class="buy-btn">موافق ♡</button>
+        </div>
+    </div>
+
+    <!-- نافذة التقييمات والأسئلة المستقلة للمنتج -->
+    <div id="productExtrasModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('productExtrasModal')">
+        <div class="modal-card">
+            <div id="anaqti-product-extras" data-product-id=""></div>
+            <button type="button" onclick="closeModal('productExtrasModal')" class="buy-btn" style="margin-top:14px;">إغلاق 🩷</button>
         </div>
     </div>
 
@@ -648,6 +680,17 @@
                     { key: "care_tools", name: "أدوات عناية 🎀", icon: "🎀", aliases: ["care_tools", "أدوات", "ادوات", "رولر", "ديرما"] }
                 ]
             },
+            appliances: {
+                title: "أجهزة كهربائية وأدوات تجميل ✨",
+                aliases: ["appliances", "أجهزة كهربائية", "اجهزة كهربائية", "أدوات تجميل", "ادوات تجميل", "أجهزة تجميل", "اجهزة تجميل"],
+                subs: [
+                    { key: "all", name: "الكل 🩷", icon: "🩷", aliases: ["all", "الكل"] },
+                    { key: "hairdryer", name: "استشوار 💨", icon: "💨", aliases: ["hairdryer", "استشوار", "مجفف شعر", "مجفف", "dryer"] },
+                    { key: "epilator", name: "مكنة إزالة الشعر 🎀", icon: "🎀", aliases: ["epilator", "مكنة إزالة الشعر", "مكنه ازاله الشعر", "إزالة الشعر", "ازالة الشعر", "مكنة حلاقة", "trimmer"] },
+                    { key: "hairstraightener", name: "مكواة شعر ♡", icon: "♡", aliases: ["hairstraightener", "مكواة شعر", "مكواه شعر", "مكواة", "مكواه", "ويفي", "straightener", "curler"] },
+                    { key: "beauty_devices", name: "أجهزة تجميل وعناية 🧸", icon: "🧸", aliases: ["beauty_devices", "أجهزة تجميل", "اجهزة تجميل", "أدوات تجميل", "ادوات تجميل", "بشرة", "وجه", "ليزر", "بخار"] }
+                ]
+            },
             perfumes: {
                 title: "عطور ومعطرات ♥",
                 aliases: ["perfumes", "عطور", "عطور ومعطرات", "برفانات"],
@@ -679,7 +722,8 @@
                 ]
             }
         };
-         const fallbackProducts = [
+
+        const fallbackProducts = [
             {
                 id: 1,
                 title: "سلسلة فضة إيطالي عيار 925 بتصميم قلب ودبدوب رقيق",
@@ -778,6 +822,50 @@
                 price: "85 ج.م",
                 image: "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=500&q=80",
                 affiliateUrl: "#"
+            },
+            {
+                id: 10,
+                title: "استشوار شعر أيوني بقوة عالية لتجفيف سريع وناعم",
+                category: "appliances",
+                categoryName: "أجهزة كهربائية وأدوات تجميل",
+                subcategory: "hairdryer",
+                subcategoryName: "استشوار",
+                price: "850 ج.م",
+                image: "https://images.unsplash.com/photo-1522338242992-e1a54906a8da?auto=format&fit=crop&w=500&q=80",
+                affiliateUrl: "#"
+            },
+            {
+                id: 11,
+                title: "مكنة إزالة الشعر كهربائية برؤوس متعددة لطيفة على البشرة",
+                category: "appliances",
+                categoryName: "أجهزة كهربائية وأدوات تجميل",
+                subcategory: "epilator",
+                subcategoryName: "مكنة إزالة الشعر",
+                price: "1150 ج.م",
+                image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=500&q=80",
+                affiliateUrl: "#"
+            },
+            {
+                id: 12,
+                title: "مكواة شعر سيراميك لتنعيم وتصفيف سريع بدون هيشان",
+                category: "appliances",
+                categoryName: "أجهزة كهربائية وأدوات تجميل",
+                subcategory: "hairstraightener",
+                subcategoryName: "مكواة شعر",
+                price: "690 ج.م",
+                image: "https://images.unsplash.com/photo-1527799820374-670d39461296?auto=format&fit=crop&w=500&q=80",
+                affiliateUrl: "#"
+            },
+            {
+                id: 13,
+                title: "جهاز تنظيف البشرة وفيشل بالبخار المنزلي لأدوات التجميل",
+                category: "appliances",
+                categoryName: "أجهزة كهربائية وأدوات تجميل",
+                subcategory: "beauty_devices",
+                subcategoryName: "أجهزة تجميل وعناية",
+                price: "920 ج.م",
+                image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=500&q=80",
+                affiliateUrl: "#"
             }
         ];
 
@@ -795,1253 +883,53 @@
             if (loader) loader.classList.add('hidden');
         }
 
-        function loadProducts() {
-            allProducts = fallbackProducts;
-            hideLoader();
-            renderProducts(allProducts);
+        function resolveMainCategoryKey(rawCategory, title = "") {
+            const c = normalizeText(rawCategory);
+            const t = normalizeText(title);
+            const combined = `${c} ${t}`;
 
-            if (GOOGLE_SHEET_CSV_URL && typeof Papa !== 'undefined') {
-                Papa.parse(GOOGLE_SHEET_CSV_URL, {
-                    download: true,
-                    header: true,
-                    skipEmptyLines: true,
-                    complete: function(results) {
-                        if (results && Array.isArray(results.data) && results.data.length > 0) {
-                            allProducts = results.data;
-                            renderProducts(allProducts);
-                        }
-                    },
-                    error: function() {
-                        renderProducts(allProducts);
-                    }
-                });
-            }
-        }
-
-        function updateMainButtonsUI() {
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                const catAttr = btn.getAttribute('data-cat');
-                if (!catAttr) return;
-                if (catAttr === currentMainCategory) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
+            for (const [key, cfg] of Object.entries(categoryTree)) {
+                if (cfg.aliases.some(a => normalizeText(a) === c || c.includes(normalizeText(a)))) {
+                    return key;
                 }
-            });
-        }
-
-        function updateSubDrawerUI() {
-            const drawer = document.getElementById('subCategoryDrawer');
-            const grid = document.getElementById('subCategoryGrid');
-            const mainTitle = document.getElementById('currentMainTitle');
-            const subTitle = document.getElementById('currentSubTitle');
-
-            if (currentMainCategory === 'all' || !categoryTree[currentMainCategory]) {
-                drawer.classList.add('hidden');
-                grid.innerHTML = '';
-                return;
             }
-
-            const catData = categoryTree[currentMainCategory];
-            drawer.classList.remove('hidden');
-            mainTitle.textContent = catData.title;
-            subTitle.textContent = 'الفرع الحالي: ' + currentSubName;
-            grid.innerHTML = '';
-
-            catData.subs.forEach(sub => {
-                const isSelected = sub.key === currentSubCategory;
-                const cardBtn = document.createElement('button');
-                cardBtn.type = 'button';
-                cardBtn.className = isSelected ? 'sub-card-btn active' : 'sub-card-btn';
-                cardBtn.innerHTML = '<span>' + sub.icon + '</span><span>' + sub.name + '</span>';
-                cardBtn.onclick = function() {
-                    selectSubCategory(sub.key, sub.name);
-                };
-                grid.appendChild(cardBtn);
-            });
-        }
-
-        function selectMainCategory(category) {
-            currentMainCategory = category;
-            currentSubCategory = 'all';
-            currentSubName = 'الكل 🩷';
-            updateMainButtonsUI();
-            updateSubDrawerUI();
-            filterProducts();
-        }
-
-        function selectSubCategory(subKey, subName) {
-            currentSubCategory = subKey;
-            currentSubName = subName || 'الكل 🩷';
-            updateSubDrawerUI();
-            filterProducts();
-        }
-
-        function resetAllFilters() {
-            const searchEl = document.getElementById('searchInput');
-            if (searchEl) searchEl.value = '';
-            selectMainCategory('all');
-        }
-
-        function matchesMainCategory(product) {
-            if (currentMainCategory === 'all') return true;
-            const catVal = normalizeText(product.category);
-            const catNameVal = normalizeText(product.categoryName);
-            const treeItem = categoryTree[currentMainCategory];
-            if (!treeItem) return true;
-
-            return treeItem.aliases.some(alias => {
-                const a = normalizeText(alias);
-                return catVal === a || catNameVal === a || catNameVal.includes(a);
-            });
-        }
-
-        function matchesSubCategory(product) {
-            if (currentSubCategory === 'all') return true;
-            const subVal = normalizeText(product.subcategory);
-            const subNameVal = normalizeText(product.subcategoryName);
-            const treeItem = categoryTree[currentMainCategory];
-            if (!treeItem) return true;
-
-            const subObj = treeItem.subs.find(s => s.key === currentSubCategory);
-            if (!subObj) return subVal === normalizeText(currentSubCategory);
-
-            return subObj.aliases.some(alias => {
-                const a = normalizeText(alias);
-                return subVal === a || subNameVal === a || subNameVal.includes(a);
-            });
-        }
-
-        function renderProducts(items) {
-            const grid = document.getElementById('productsGrid');
-            const noResults = document.getElementById('noResults');
-            grid.innerHTML = '';
-
-            const validItems = (items || []).filter(p => p && p.title && p.title.toString().trim() !== '');
-
-            if (validItems.length === 0) {
-                noResults.classList.remove('hidden');
-                return;
+            if (
+                combined.includes("استشوار") ||
+                combined.includes("مكواة") ||
+                combined.includes("مكواه") ||
+                combined.includes("إزالة الشعر") ||
+                combined.includes("ازالة الشعر") ||
+                combined.includes("كهربائ") ||
+                combined.includes("أجهزة تجميل") ||
+                combined.includes("اجهزة تجميل") ||
+                combined.includes("أدوات تجميل") ||
+                combined.includes("ادوات تجميل")
+            ) {
+                return "appliances";
             }
-            noResults.classList.add('hidden');
-
-            validItems.forEach(product => {
-                const tagText = product.subcategoryName
-                    ? (product.categoryName || '') + ' • ' + product.subcategoryName
-                    : (product.categoryName || '');
-
-                const cardHtml =
-                    '<div class="product-card">' +
-                        '<div>' +
-                            '<div class="img-wrap">' +
-                                '<img src="' + (product.image || '') + '" alt="' + product.title + '" onerror="this.src=\'https://via.placeholder.com/400x400/ffe4ef/db2777?text=Elegane\'">' +
-                                '<span class="tag-right">♡ ' + tagText + '</span>' +
-                                '<span class="tag-left">🧸 ' + (product.storeLabel || product.store || 'متوفر') + '</span>' +
-                            '</div>' +
-                            '<div class="card-">' +
-                                '<h3 class="product-title">' + product.title + '</h3>' +
-                                '<div class="price-row">' +
-                                    '<span class="price-label">السعر 🩷:</span>' +
-                                    '<span class="price-val">' + (product.price || '') + '</span>' +
-                                '</div>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div class="card-footer">' +
-                            '<a href="' + (product.affiliateUrl || '#') + '" target="_blank" rel="nofollow sponsored noopener" class="buy-btn">اطلبيه الآن 💗 &larr;</a>' +
-                        '</div>' +
-                    '</div>';
-
-                grid.insertAdjacentHTML('beforeend', cardHtml);
-            });
+            return c || "all";
         }
 
-        function filterProducts() {
-            const searchText = normalizeText(document.getElementById('searchInput').value);
+        function resolveSubCategoryKey(mainKey, rawSub, title = "") {
+            const s = normalizeText(rawSub);
+            const t = normalizeText(title);
+            const cfg = categoryTree[mainKey];
+            if (!cfg) return s || "all";
 
-            const filtered = allProducts.filter(product => {
-                if (!product || !product.title) return false;
-                const mainOk = matchesMainCategory(product);
-                const subOk = matchesSubCategory(product);
-                const searchOk = !searchText ||
-                    normalizeText(product.title).includes(searchText) ||
-                    normalizeText(product.categoryName).includes(searchText) ||
-                    normalizeText(product.subcategoryName).includes(searchText);
-                return mainOk && subOk && searchOk;
-            });
-
-            renderProducts(filtered);
-        }
-
-        function openModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.add('open');
-        }
-
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.remove('open');
-        }
-
-        document.addEventListener('DOMContentLoaded', loadProducts);
-        setTimeout(function() {
-            hideLoader();
-            if (!allProducts || allProducts.length === 0) {
-                loadProducts();
-            }
-        }, 400);
-    </script>
-
-    <!-- ==================== بداية إضافة الأكثر طلباً وترتيب الأسعار المستقلة (لا تعدل الكود الأصلي) ==================== -->
-<style>
-    #le-sort-bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        margin: 0 auto 18px;
-        max-width: 1200px;
-        padding: 10px 14px;
-        background: rgba(255, 255, 255, 0.88);
-        border: 1.5px solid #fbcfe8;
-        border-radius: 999px;
-        box-shadow: 0 6px 18px rgba(244, 114, 182, 0.1);
-        font-family: 'Tajawal', sans-serif;
-    }
-    .le-sort-label {
-        font-size: 12px;
-        font-weight: 800;
-        color: #9d174d;
-        padding: 0 4px;
-    }
-    .le-sort-btn {
-        border: 1.5px solid #f9a8d4;
-        background: #fff;
-        color: #881337;
-        padding: 7px 14px;
-        border-radius: 999px;
-        font-family: 'Tajawal', sans-serif;
-        font-size: 12px;
-        font-weight: 800;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .le-sort-btn:hover {
-        background: #fce7f3;
-        transform: translateY(-1px);
-    }
-    .le-sort-btn.le-active {
-        background: linear-gradient(90deg, #ec4899, #f43f5e);
-        color: #fff;
-        border-color: transparent;
-        box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
-    }
-</style>
-
-<script>
-(function() {
-    const POPULAR_KEY = "anaqati_popular_counts_v1";
-    let currentSort = "default";
-    let popularCounts = {};
-
-    try {
-        popularCounts = JSON.parse(localStorage.getItem(POPULAR_KEY) || "{}");
-    } catch (e) {
-        popularCounts = {};
-    }
-
-    function savePopular() {
-        try { localStorage.setItem(POPULAR_KEY, JSON.stringify(popularCounts)); } catch (e) {}
-    }
-
-    function parsePriceNum(str) {
-        if (!str) return 0;
-        const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
-        const easternDigits = "۰۱۲۳۴۵۶۷۸۹";
-        let normalized = str.toString().trim();
-
-        for (let i = 0; i < 10; i++) {
-            normalized = normalized.replace(new RegExp(arabicDigits[i], "g"), i);
-            normalized = normalized.replace(new RegExp(easternDigits[i], "g"), i);
-        }
-
-        normalized = normalized.replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
-        normalized = normalized.replace(/(\d)\.(?=\d{3}(\D|$))/g, "$1");
-        normalized = normalized.replace(/,/g, ".");
-
-        const cleaned = normalized.replace(/[^\d.]/g, "");
-        const num = parseFloat(cleaned);
-        return isNaN(num) ? 0 : num;
-    }
-
-    function getCardTitle(card) {
-        const el = card.querySelector(".product-title");
-        return el ? el.textContent.trim() : "";
-    }
-
-    function getCardPrice(card) {
-        const el = card.querySelector(".price-val");
-        return parsePriceNum(el ? el.textContent : "0");
-    }
-
-    function ensureSortBar() {
-        const grid = document.getElementById("productsGrid");
-        if (!grid || !grid.parentNode) return null;
-
-        let bar = document.getElementById("le-sort-bar");
-        if (!bar) {
-            bar = document.createElement("div");
-            bar.id = "le-sort-bar";
-            bar.innerHTML = `
-                <span class="le-sort-label">ترتيب وفلترة:</span>
-                <button type="button" class="le-sort-btn le-active" data-sort="default">الافتراضي</button>
-                <button type="button" class="le-sort-btn" data-sort="popular">الأكثر طلباً 🔥</button>
-                <button type="button" class="le-sort-btn" data-sort="price-asc">الأقل سعراً ⬆️</button>
-                <button type="button" class="le-sort-btn" data-sort="price-desc">الأعلى سعراً⬇️</button>
-            `;
-
-            bar.querySelectorAll(".le-sort-btn").forEach(btn => {
-                btn.addEventListener("click", function() {
-                    currentSort = btn.getAttribute("data-sort");
-                    bar.querySelectorAll(".le-sort-btn").forEach(b => b.classList.remove("le-active"));
-                    btn.classList.add("le-active");
-                    applySortNow();
-                });
-            });
-
-            grid.parentNode.insertBefore(bar, grid);
-        }
-        return bar;
-    }
-
-    function applySortNow() {
-        const grid = document.getElementById("productsGrid");
-        if (!grid) return;
-
-        const cards = Array.from(grid.querySelectorAll(".product-card"));
-        if (!cards.length) return;
-
-        cards.forEach((card, idx) => {
-            if (!card.dataset.leOrigIdx) {
-                card.dataset.leOrigIdx = String(idx);
-            }
-        });
-
-        let sorted = cards.slice();
-
-        if (currentSort === "default") {
-            sorted.sort((a, b) => Number(a.dataset.leOrigIdx) - Number(b.dataset.leOrigIdx));
-        } else if (currentSort === "price-asc") {
-            sorted.sort((a, b) => getCardPrice(a) - getCardPrice(b));
-        } else if (currentSort === "price-desc") {
-            sorted.sort((a, b) => getCardPrice(b) - getCardPrice(a));
-        } else if (currentSort === "popular") {
-            sorted.sort((a, b) => {
-                const ca = popularCounts[getCardTitle(a)] || 0;
-                const cb = popularCounts[getCardTitle(b)] || 0;
-                if (cb !== ca) return cb - ca;
-                return Number(a.dataset.leOrigIdx) - Number(b.dataset.leOrigIdx);
-            });
-        }
-
-        const currentOrder = cards.map(c => c.dataset.leOrigIdx).join(",");
-        const nextOrder = sorted.map(c => c.dataset.leOrigIdx).join(",");
-        if (currentOrder !== nextOrder) {
-            sorted.forEach(card => grid.appendChild(card));
-        }
-    }
-
-    // تتبع نقرات إضافة للسلة أو طلب المنتج لرفع ترتيب الأكثر طلباً تلقائياً
-    document.addEventListener("click", function(e) {
-        const target = e.target.closest(".le-add-cart-btn, .buy-btn");
-        if (!target) return;
-        const card = target.closest(".product-card");
-        if (!card) return;
-        const title = getCardTitle(card);
-        if (!title) return;
-        popularCounts[title] = (popularCounts[title] || 0) + 1;
-        savePopular();
-    });
-
-    const gridEl = document.getElementById("productsGrid");
-    if (gridEl && typeof MutationObserver !== "undefined") {
-        const observer = new MutationObserver(function() {
-            ensureSortBar();
-            if (currentSort !== "default") {
-                applySortNow();
-            }
-        });
-        observer.observe(gridEl, { childList: true });
-    }
-
-    setInterval(function() {
-        ensureSortBar();
-    }, 800);
-})();
-</script>
-   <div id="anaqti-beauty-appliances-block"></div> 
-<!-- ==================== نهاية إضافة الأكثر طلباً وترتيب الأسعار المستقلة ==================== -->
-<!-- ==================== بداية إضافة السلة المستقلة (لا تعدل الكود الأصلي) ==================== -->
-<style>
-    #le-cart-fab {
-        position: fixed;
-        bottom: 22px;
-        left: 22px;
-        z-index: 9998;
-        background: linear-gradient(90deg, #ec4899, #f43f5e);
-        color: #fff;
-        border: 2px solid #fff;
-        border-radius: 999px;
-        padding: 12px 18px;
-        font-family: 'Tajawal', sans-serif;
-        font-size: 14px;
-        font-weight: 800;
-        cursor: pointer;
-        box-shadow: 0 10px 25px rgba(219, 39, 119, 0.38);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        transition: transform 0.2s ease;
-    }
-    #le-cart-fab:hover { transform: scale(1.05); }
-    #le-cart-count {
-        background: #fff;
-        color: #db2777;
-        border-radius: 999px;
-        padding: 2px 8px;
-        font-size: 13px;
-        font-weight: 800;
-    }
-    .le-stock-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        margin-top: 8px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-family: 'Tajawal', sans-serif;
-        font-size: 11px;
-        font-weight: 800;
-        background: #fdf2f8;
-        color: #9d174d;
-        border: 1px solid #f9a8d4;
-    }
-    .le-stock-badge.le-low {
-        background: #fff1f2;
-        color: #be123c;
-        border-color: #fda4af;
-    }
-    .le-add-cart-btn {
-        display: block;
-        width: 100%;
-        margin-top: 8px;
-        padding: 9px 12px;
-        border-radius: 999px;
-        border: 1.5px solid #f472b6;
-        background: #fdf2f8;
-        color: #be185d;
-        font-family: 'Tajawal', sans-serif;
-        font-size: 13px;
-        font-weight: 800;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .le-add-cart-btn:hover:not(:disabled) {
-        background: #fce7f3;
-        border-color: #db2777;
-    }
-    .le-add-cart-btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
-    #le-cart-modal {
-        position: fixed;
-        inset: 0;
-        background: rgba(76, 5, 25, 0.6);
-        z-index: 9999;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-    }
-    #le-cart-modal.le-open { display: flex; }
-    .le-cart-box {
-        background: #fff;
-        border: 2px solid #fbcfe8;
-        border-radius: 28px;
-        width: 100%;
-        max-width: 500px;
-        max-height: 85vh;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        box-shadow: 0 24px 48px rgba(0,0,0,0.25);
-        font-family: 'Tajawal', sans-serif;
-    }
-    .le-cart-head {
-        padding: 16px 20px;
-        background: #fdf2f8;
-        border-bottom: 1px solid #fbcfe8;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .le-cart-head h3 {
-        margin: 0;
-        color: #db2777;
-        font-size: 18px;
-        font-weight: 800;
-    }
-    .le-cart-close {
-        background: #fff;
-        border: 1px solid #f9a8d4;
-        color: #881337;
-        width: 32px;
-        height: 32px;
-        border-radius: 999px;
-        font-weight: 800;
-        cursor: pointer;
-    }
-    .le-cart-body {
-        padding: 16px 20px;
-        overflow-y: auto;
-        flex: 1;
-    }
-    .le-cart-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 0;
-        border-bottom: 1px solid #fce7f3;
-    }
-    .le-cart-item img {
-        width: 52px;
-        height: 52px;
-        border-radius: 12px;
-        object-fit: cover;
-        background: #fdf2f8;
-        flex-shrink: 0;
-    }
-    .le-cart-item-info { flex: 1; min-width: 0; }
-    .le-cart-item-title {
-        font-size: 13px;
-        font-weight: 800;
-        color: #4c0519;
-        margin-bottom: 3px;
-    }
-    .le-cart-item-price {
-        font-size: 12px;
-        font-weight: 700;
-        color: #db2777;
-    }
-    .le-qty-controls {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .le-qty-btn {
-        width: 26px;
-        height: 26px;
-        border-radius: 999px;
-        border: 1px solid #f9a8d4;
-        background: #fdf2f8;
-        color: #881337;
-        font-weight: 800;
-        cursor: pointer;
-    }
-    .le-cart-foot {
-        padding: 14px 20px;
-        background: #fff9fc;
-        border-top: 1px solid #fbcfe8;
-    }
-    .le-total-row {
-        display: flex;
-        justify-content: space-between;
-        font-weight: 800;
-        color: #881337;
-        margin-bottom: 10px;
-        font-size: 15px;
-    }
-    .le-wa-btn {
-        display: block;
-        width: 100%;
-        padding: 11px;
-        border: none;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #16a34a, #22c55e);
-        color: #fff;
-        font-family: 'Tajawal', sans-serif;
-        font-size: 14px;
-        font-weight: 800;
-        cursor: pointer;
-        margin-bottom: 8px;
-    }
-    .le-wa-choice-box {
-        display: none;
-        gap: 8px;
-        margin-bottom: 8px;
-    }
-    .le-wa-choice-box.le-show {
-        display: flex;
-    }
-    .le-wa-num-btn {
-        flex: 1;
-        padding: 9px 10px;
-        border: 1.5px solid #16a34a;
-        border-radius: 999px;
-        background: #f0fdf4;
-        color: #15803d;
-        font-family: 'Tajawal', sans-serif;
-        font-size: 12px;
-        font-weight: 800;
-        cursor: pointer;
-    }
-    .le-wa-num-btn:hover {
-        background: #16a34a;
-        color: #fff;
-    }
-    .le-clear-btn {
-        display: block;
-        width: 100%;
-        padding: 8px;
-        border: 1px solid #fecdd3;
-        border-radius: 999px;
-        background: #fff1f2;
-        color: #be123c;
-        font-family: 'Tajawal', sans-serif;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-</style>
-
-<!-- زر السلة العائم -->
-<button type="button" id="le-cart-fab" onclick="leOpenCart()">
-    <span>🛍️ سلتي</span>
-    <span id="le-cart-count">0</span>
-</button>
-
-<!-- نافذة السلة -->
-<div id="le-cart-modal" onclick="if(event.target===this) leCloseCart()">
-    <div class="le-cart-box">
-        <div class="le-cart-head">
-            <h3>🛍️ سلة مشترياتك</h3>
-            <button type="button" class="le-cart-close" onclick="leCloseCart()">✕</button>
-        </div>
-        <div class="le-cart-body" id="le-cart-items"></div>
-        <div class="le-cart-foot" id="le-cart-footer">
-            <div class="le-total-row">
-                <span>الإجمالي التقريبي:</span>
-                <span id="le-cart-total">0 ج.م</span>
-            </div>
-            <button type="button" class="le-wa-btn" onclick="leToggleWhatsAppChoices()">إرسال الطلب عبر واتساب 💬</button>
-            <div id="le-wa-choices" class="le-wa-choice-box">
-                <button type="button" class="le-wa-num-btn" onclick="leSendToWhatsApp('201142892024')">واتساب 1: 01142892024</button>
-                <button type="button" class="le-wa-num-btn" onclick="leSendToWhatsApp('201114181898')">واتساب 2: 01114181898</button>
-            </div>
-            <button type="button" class="le-clear-btn" onclick="leClearCart()">إفراغ السلة</button>
-        </div>
-    </div>
-</div>
-
-<script>
-(function() {
-    const WHATSAPP_NUMBERS = ["201142892024", "201114181898"];
-    const APPS_SCRIPT_WEB_APP_URL = "ضع_رابط_Web_App_هنا"; // مثال: https://script.google.com/macros/s/.../exec
-    const STORAGE_KEY = "anaqati_cart_v1";
-    const COMMITTED_KEY = "anaqati_committed_deduct_v1";
-
-    let cart = [];
-    let committedDeducts = {}; // يحفظ الخصم الدائم بعد إرسال الواتساب حتى لو تم إفراغ السلة
-    let sheetTypeMap = {};
-    let sheetStockMap = {};
-
-    try {
-        cart = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    } catch (e) {
-        cart = [];
-    }
-
-    try {
-        committedDeducts = JSON.parse(localStorage.getItem(COMMITTED_KEY) || "{}");
-    } catch (e) {
-        committedDeducts = {};
-    }
-
-    function saveCart() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
-        updateBadge();
-        syncCartButtonsWithProductType();
-    }
-
-    function saveCommitted() {
-        try { localStorage.setItem(COMMITTED_KEY, JSON.stringify(committedDeducts)); } catch (e) {}
-    }
-
-    function normalizeDigits(str) {
-        if (!str) return "";
-        const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
-        const easternDigits = "۰۱۲۳۴۵۶۷۸۹";
-        let s = str.toString().trim();
-        for (let i = 0; i < 10; i++) {
-            s = s.replace(new RegExp(arabicDigits[i], "g"), i);
-            s = s.replace(new RegExp(easternDigits[i], "g"), i);
-        }
-        return s;
-    }
-
-    function parsePrice(str) {
-        if (!str) return 0;
-        let normalized = normalizeDigits(str);
-        normalized = normalized.replace(/(\d),(?=\d{3}(\D|$))/g, "$1");
-        normalized = normalized.replace(/(\d)\.(?=\d{3}(\D|$))/g, "$1");
-        normalized = normalized.replace(/,/g, ".");
-        const cleaned = normalized.replace(/[^\d.]/g, "");
-        const num = parseFloat(cleaned);
-        return isNaN(num) ? 0 : num;
-    }
-
-    function formatMoney(num) {
-        const rounded = Math.round(num * 100) / 100;
-        return (Number.isInteger(rounded) ? rounded : rounded.toFixed(2)) + " ج.م";
-    }
-
-    function getCartQtyForProduct(title, price) {
-        return cart
-            .filter(item => item.title === title && item.price === price)
-            .reduce((sum, item) => sum + item.qty, 0);
-    }
-
-    function getCommittedQtyForProduct(title) {
-        return Number(committedDeducts[title] || 0);
-    }
-
-    function getBaseStockNumber(title) {
-        const rawStock = normalizeDigits(sheetStockMap[title] || "");
-        if (!rawStock) return null;
-        const numMatch = rawStock.match(/\d+/);
-        return numMatch ? parseInt(numMatch[0], 10) : null;
-    }
-
-    function getEffectiveAvailableQty(title, price) {
-        const baseQty = getBaseStockNumber(title);
-        if (baseQty === null) return null;
-        const committed = getCommittedQtyForProduct(title);
-        const inCart = getCartQtyForProduct(title, price);
-        return Math.max(0, baseQty - committed - inCart);
-    }
-
-    function updateBadge() {
-        const countEl = document.getElementById("le-cart-count");
-        if (!countEl) return;
-        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-        countEl.textContent = totalQty;
-    }
-
-    function addToCart(item, btnEl) {
-        const avail = getEffectiveAvailableQty(item.title, item.price);
-        if (avail !== null && avail <= 0) {
-            if (btnEl) {
-                const oldText = btnEl.textContent;
-                btnEl.textContent = "الكمية في المخزن انتهت";
-                setTimeout(() => {
-                    syncCartButtonsWithProductType();
-                    if (btnEl.textContent === "الكمية في المخزن انتهت") {
-                        btnEl.textContent = oldText;
-                    }
-                }, 1100);
-            }
-            return false;
-        }
-
-        const existing = cart.find(x => x.title === item.title && x.price === item.price);
-        if (existing) {
-            existing.qty += 1;
-        } else {
-            cart.push({ ...item, qty: 1 });
-        }
-        saveCart();
-        return true;
-    }
-
-    function isOwnProductCard(title, url) {
-        const mapped = (sheetTypeMap[title] || "").toLowerCase();
-        if (mapped === "own" || mapped === "خاص" || mapped === "mine" || mapped === "private") {
-            return true;
-        }
-        if (mapped === "affiliate" || mapped === "أفلييت" || mapped === "افلييت") {
-            return false;
-        }
-        const cleanHref = (url || "").toString().trim();
-        return cleanHref === "" || cleanHref === "#" || cleanHref.endsWith("#");
-    }
-
-    function buildStockState(title, price) {
-        const avail = getEffectiveAvailableQty(title, price);
-        if (avail !== null) {
-            return {
-                text: "متاح في المخزن " + avail + " قطعة",
-                low: avail <= 3,
-                soldOut: avail <= 0
-            };
-        }
-
-        const rawStock = normalizeDigits(sheetStockMap[title] || "");
-        if (rawStock) {
-            return {
-                text: "متاح في المخزن " + rawStock + " قطعة",
-                low: false,
-                soldOut: false
-            };
-        }
-
-        return {
-            text: "متاح في المخزن",
-            low: false,
-            soldOut: false
-        };
-    }
-
-    function syncCartButtonsWithProductType() {
-        const cards = document.querySelectorAll("#productsGrid .product-card");
-        cards.forEach(card => {
-            const footer = card.querySelector(".card-footer");
-            if (!footer) return;
-
-            const titleEl = card.querySelector(".product-title");
-            const priceEl = card.querySelector(".price-val");
-            const imgEl = card.querySelector(".img-wrap img");
-            const linkEl = card.querySelector(".buy-btn");
-
-            const title = titleEl ? titleEl.textContent.trim() : "منتج";
-            const price = priceEl ? priceEl.textContent.trim() : "";
-            const img = imgEl ? imgEl.src : "";
-            const url = linkEl ? linkEl.getAttribute("href") || "#" : "#";
-
-            const allowCart = isOwnProductCard(title, url);
-            const existingBtn = footer.querySelector(".le-add-cart-btn");
-            const existingStock = footer.querySelector(".le-stock-badge");
-
-            if (!allowCart) {
-                if (existingBtn) existingBtn.remove();
-                if (existingStock) existingStock.remove();
-                return;
-            }
-
-            const stockInfo = buildStockState(title, price);
-
-            let stockBadge = existingStock;
-            if (!stockBadge) {
-                stockBadge = document.createElement("div");
-                stockBadge.className = "le-stock-badge";
-                footer.insertBefore(stockBadge, footer.firstChild);
-            }
-            stockBadge.textContent = "📦 " + stockInfo.text;
-            stockBadge.classList.toggle("le-low", stockInfo.low);
-
-            let btn = existingBtn;
-            if (!btn) {
-                btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "le-add-cart-btn";
-                btn.onclick = function() {
-                    const added = addToCart({ title, price, img, url }, btn);
-                    if (added) {
-                        btn.textContent = "تمت الإضافة ✓";
-                        setTimeout(() => { syncCartButtonsWithProductType(); }, 900);
-                    }
-                };
-                footer.appendChild(btn);
-            }
-
-            if (stockInfo.soldOut) {
-                btn.disabled = true;
-                btn.textContent = "نفدت الكمية من المخزن";
-            } else if (btn.textContent !== "تمت الإضافة ✓" && btn.textContent !== "الكمية في المخزن انتهت") {
-                btn.disabled = false;
-                btn.textContent = "أضيفي للسلة 🛍️";
-            }
-        });
-    }
-
-    function loadSheetData() {
-        if (typeof GOOGLE_SHEET_CSV_URL === "undefined" || !GOOGLE_SHEET_CSV_URL || typeof Papa === "undefined") {
-            syncCartButtonsWithProductType();
-            return;
-        }
-        Papa.parse(GOOGLE_SHEET_CSV_URL, {
-            download: true,
-            header: true,
-            skipEmptyLines: true,
-            complete: function(results) {
-                if (results && Array.isArray(results.data)) {
-                    const tMap = {};
-                    const sMap = {};
-                    results.data.forEach(row => {
-                        const t = (row.title || row.Title || row.name || row.Name || "").toString().trim();
-                        const rawType = (row.type || row.Type || row.source || row.Source || row.kind || "").toString().trim().toLowerCase();
-                        const rawStock = (row.stock || row.Stock || row.qty || row.Qty || row.quantity || row.Quantity || row["الكمية"] || row["المخزن"] || "").toString().trim();
-                        if (t) {
-                            tMap[t] = rawType;
-                            if (rawStock) sMap[t] = rawStock;
-                        }
-                    });
-                    sheetTypeMap = tMap;
-                    sheetStockMap = sMap;
-
-                    // إذا حدّث الشيت القيم الفعلية، نصفر الخصم المحلي المؤقت للمنتجات التي تغيرت قيمتها في الشيت
-                    Object.keys(committedDeducts).forEach(k => {
-                        if (!sMap[k]) delete committedDeducts[k];
-                    });
-                    saveCommitted();
+            for (const sub of cfg.subs) {
+                if (sub.key !== "all" && sub.aliases.some(a => normalizeText(a) === s || s.includes(normalizeText(a)))) {
+                    return sub.key;
                 }
-                syncCartButtonsWithProductType();
-            },
-            error: function() {
-                syncCartButtonsWithProductType();
             }
-        });
-    }
-
-    function syncDeductionToGoogleSheet(itemsToDeduct) {
-        if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.indexOf("http") !== 0) return;
-        fetch(APPS_SCRIPT_WEB_APP_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ items: itemsToDeduct })
-        }).catch(function() {});
-    }
-
-    window.leOpenCart = function() {
-        renderCartModal();
-        document.getElementById("le-cart-modal").classList.add("le-open");
-    };
-
-    window.leCloseCart = function() {
-        const box = document.getElementById("le-wa-choices");
-        if (box) box.classList.remove("le-show");
-        document.getElementById("le-cart-modal").classList.remove("le-open");
-    };
-
-    window.leChangeQty = function(index, delta) {
-        if (!cart[index]) return;
-        const item = cart[index];
-        if (delta > 0) {
-            const avail = getEffectiveAvailableQty(item.title, item.price);
-            if (avail !== null && avail <= 0) {
-                return;
+            if (mainKey === "appliances") {
+                if (t.includes("استشوار") || t.includes("مجفف")) return "hairdryer";
+                if (t.includes("إزالة الشعر") || t.includes("ازالة الشعر") || t.includes("حلاقة")) return "epilator";
+                if (t.includes("مكواة") || t.includes("مكواه") || t.includes("ويفي")) return "hairstraightener";
+                return "beauty_devices";
             }
-        }
-        item.qty += delta;
-        if (item.qty <= 0) cart.splice(index, 1);
-        saveCart();
-        renderCartModal();
-    };
-
-    window.leClearCart = function() {
-        // إفراغ السلة لا يعيد الكميات التي تم إرسال طلبها على الواتساب
-        cart = [];
-        saveCart();
-        renderCartModal();
-    };
-
-    window.leToggleWhatsAppChoices = function() {
-        if (!cart.length) return;
-        const box = document.getElementById("le-wa-choices");
-        if (box) box.classList.toggle("le-show");
-    };
-
-    window.leSendToWhatsApp = function(phone) {
-        if (!cart.length) return;
-        const targetPhone = WHATSAPP_NUMBERS.includes(phone) ? phone : WHATSAPP_NUMBERS[0];
-        let lines = ["أهلاً، حابة أطلب المنتجات دي من متجر أناقتي 🧸💗:", ""];
-        let total = 0;
-
-        const payloadItems = [];
-        cart.forEach((item, i) => {
-            const sub = parsePrice(item.price) * item.qty;
-            total += sub;
-            lines.push((i + 1) + "- " + item.title + " | الكمية: " + item.qty + " | السعر: " + item.price);
-            payloadItems.push({ title: item.title, qty: item.qty });
-
-            // تثبيت الخصم نهائياً في المتصفح حتى لو أفرغت السلة
-            committedDeducts[item.title] = (Number(committedDeducts[item.title] || 0)) + item.qty;
-        });
-
-        saveCommitted();
-        syncDeductionToGoogleSheet(payloadItems);
-
-        if (total > 0) lines.push("", "الإجمالي التقريبي: " + formatMoney(total));
-        const msg = encodeURIComponent(lines.join("\n"));
-
-        // تفريغ السلة بعد إرسال الطلب مع بقاء الخصم ثابتاً
-        cart = [];
-        saveCart();
-        renderCartModal();
-
-        window.open("https://wa.me/" + targetPhone + "?text=" + msg, "_blank");
-    };
-
-    function renderCartModal() {
-        const body = document.getElementById("le-cart-items");
-        const footer = document.getElementById("le-cart-footer");
-        const totalEl = document.getElementById("le-cart-total");
-        const choiceBox = document.getElementById("le-wa-choices");
-        if (choiceBox) choiceBox.classList.remove("le-show");
-
-        if (!cart.length) {
-            body.innerHTML = '<p style="text-align:center; color:#9f1239; padding:24px 0; font-weight:700;">السلة فاضية حالياً 🧸🩷</p>';
-            footer.style.display = "none";
-            return;
+            return s || "all";
         }
 
-        footer.style.display = "block";
-        let total = 0;
-        body.innerHTML = cart.map((item, idx) => {
-            total += parsePrice(item.price) * item.qty;
-            return `
-                <div class="le-cart-item">
-                    <img src="${item.img}" alt="">
-                    <div class="le-cart-item-info">
-                        <div class="le-cart-item-title">${item.title}</div>
-                        <div class="le-cart-item-price">${item.price} × ${item.qty}</div>
-                    </div>
-                    <div class="le-qty-controls">
-                        <button type="button" class="le-qty-btn" onclick="leChangeQty(${idx}, -1)">-</button>
-                        <strong>${item.qty}</strong>
-                        <button type="button" class="le-qty-btn" onclick="leChangeQty(${idx}, 1)">+</button>
-                    </div>
-                </div>
-            `;
-        }).join("");
-
-        totalEl.textContent = formatMoney(total);
-    }
-
-    const gridEl = document.getElementById("productsGrid");
-    if (gridEl && typeof MutationObserver !== "undefined") {
-        const observer = new MutationObserver(syncCartButtonsWithProductType);
-        observer.observe(gridEl, { childList: true });
-    }
-    loadSheetData();
-    setInterval(syncCartButtonsWithProductType, 800);
-    setInterval(loadSheetData, 15000);
-    updateBadge();
-})();
-</script>
-<!-- ==================== نهاية إضافة السلة المستقلة ==================== -->
-<!-- ==================== نهاية إضافة السلة المستقلة ==================== -->
-    (() => {
-  const CONTAINER_ID = "anaqti-beauty-appliances-block";
-
-  // الأقسام الفرعية المطلوبة تحت الأجهزة الكهربائية وأدوات التجميل
-  const SUBCATEGORIES = [
-    { key: "all", label: "الكل" },
-    { key: "hairdryer", label: "استشوار" },
-    { key: "epilator", label: "مكنة إزالة الشعر" },
-    { key: "hairstraightener", label: "مكواة شعر" },
-    { key: "beauty", label: "أجهزة تجميل وعناية" }
-  ];
-
-  // بيانات احتياطية في حال لم تكن المنتجات ممررة بعد في نافذة الصفحة
-  const FALLBACK_ITEMS = [
-    {
-      id: "AFF-101",
-      title: "استشوار شعر أيوني احترافي بقوة عالية",
-      price: 850,
-      type: "affiliate",
-      category: "أجهزة كهربائية",
-      link: "https://www.amazon.eg/",
-      active: "TRUE"
-    },
-    {
-      id: "AFF-102",
-      title: "مكنة إزالة الشعر كهربائية متعددة الرؤوس",
-      price: 1150,
-      type: "affiliate",
-      category: "أجهزة كهربائية",
-      link: "https://www.amazon.eg/",
-      active: "TRUE"
-    },
-    {
-      id: "OWN-101",
-      title: "مكواة شعر سيراميك لتنعيم وتصفيف سريع",
-      price: 690,
-      stock: 4,
-      type: "own",
-      category: "أجهزة كهربائية",
-      active: "TRUE"
-    },
-    {
-      id: "AFF-103",
-      title: "جهاز تنظيف البشرة وفيشل بالبخار المنزلي",
-      price: 920,
-      type: "affiliate",
-      category: "أجهزة تجميل",
-      link: "https://www.amazon.eg/",
-      active: "TRUE"
-    }
-  ];
-
-  function detectSubcategory(item) {
-    const text = `${item.category || ""} ${item.title || ""}`.toLowerCase();
-
-    if (text.includes("استشوار") || text.includes("مجفف شعر") || text.includes("dryer")) {
-      return "hairdryer";
-    }
-    if (
-      text.includes("إزالة الشعر") ||
-      text.includes("ازالة الشعر") ||
-      text.includes("مكنة حلاقة") ||
-      text.includes("شمع") ||
-      text.includes("epilator") ||
-      text.includes("trimmer")
-    ) {
-      return "epilator";
-    }
-    if (
-      text.includes("مكواة شعر") ||
-      text.includes("مكواه شعر") ||
-      text.includes("ويفي") ||
-      text.includes("straightener") ||
-      text.includes("curler")
-    ) {
-      return "hairstraightener";
-    }
-    return "beauty";
-  }
-
-  function isBeautyOrAppliance(item) {
-    const activeOk = String(item.active ?? "TRUE").toUpperCase() !== "FALSE";
-    if (!activeOk) return false;
-
-    const text = `${item.category || ""} ${item.title || ""}`.toLowerCase();
-    const keywords = [
-      "كهربائ",
-      "تجميل",
-      "عناية",
-      "استشوار",
-      "مجفف",
-      "مكواة",
-      "مكواه",
-      "إزالة الشعر",
-      "ازالة الشعر",
-      "بشرة",
-      "وجه",
-      "شعر",
-      "ويفي",
-      "ليزر",
-      "بخار"
-    ];
-    return keywords.some((kw) => text.includes(kw));
-  }
-
-  function getSourceProducts() {
-    // يلتقط مصفوفة منتجات عامة إن وُجدت في الصفحة دون التعديل على كودك
-    const candidateArrays = [
-      window.products,
-      window.allProducts,
-      window.items,
-      window.catalog
-    ];
-    for (const arr of candidateArrays) {
-      if (Array.isArray(arr) && arr.length > 0) {
-        return arr;
-      }
-    }
-    return FALLBACK_ITEMS;
-  }
-
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function renderWidget(activeSub = "all") {
-    const container = document.getElementById(CONTAINER_ID);
-    if (!container) return;
-
-    const rawProducts = getSourceProducts();
-    const filteredPool = rawProducts.filter(isBeautyOrAppliance);
-    const items =
-      activeSub === "all"
-        ? filteredPool
-        : filteredPool.filter((p) => detectSubcategory(p) === activeSub);
-
-    const tabsHtml = SUBCATEGORIES.map((sub) => {
-      const isActive = sub.key === activeSub;
-      return `
-        <button
-          type="button"
-          data-subkey="${sub.key}"
-          style="
-            padding:8px 14px;
-            border-radius:20px;
-            border:1px solid ${isActive ? "#1f1f1f" : "#d8d8d8"};
-            background:${isActive ? "#1f1f1f" : "#fff"};
-            color:${isActive ? "#fff" : "#222"};
-            font-size:13px;
-            font-weight:${isActive ? "700" : "500"};
-            cursor:pointer;
-          "
-        >${sub.label}</button>
-      `;
-    }).join("");
-
-    const cardsHtml = items.length
-      ? items
-          .map((item) => {
-            const subLabel =
-              SUBCATEGORIES.find((s) => s.key === detectSubcategory(item))?.label ||
-              "أجهزة تجميل وعناية";
-            const isOwn = String(item.type || "").toLowerCase() === "own";
-            const actionBtn = isOwn
-              ? `<span style="display:inline-block;padding:6px 12px;border-radius:8px;background:#f3f4f6;color:#111;font-size:12px;font-weight:600;">متاح للطلب (مخزون: ${escapeHtml(item.stock ?? "متاح")})</span>`
-              : `<a href="${escapeHtml(item.link || "#")}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:7px 14px;border-radius:8px;background:#1f1f1f;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">عرض المنتج</a>`;
-
-            return `
-              <div style="border:1px solid #e6e6e6;border-radius:12px;padding:14px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-                <div>
-                  <div style="font-size:11px;color:#666;margin-bottom:6px;">${escapeHtml(subLabel)}</div>
-                  <div style="font-size:14px;font-weight:700;color:#1a1a1a;line-height:1.45;margin-bottom:8px;">${escapeHtml(item.title)}</div>
-                  <div style="font-size:14px;font-weight:700;color:#0f5132;">${escapeHtml(item.price)} ج.م</div>
-                </div>
-                <div>${actionBtn}</div>
-              </div>
-            `;
-          })
-          .join("")
-      : `<div style="grid-column:1/-1;padding:18px;border:1px dashed #ccc;border-radius:10px;text-align:center;color:#666;font-size:13px;">لا توجد منتجات مسجلة في هذا القسم الفرعي حالياً.</div>`;
-
-    container.innerHTML = `
-      <section dir="rtl" style="margin:20px 0;padding:16px;border:1px solid #e5e7eb;border-radius:14px;background:#fafafa;font-family:inherit;">
-        <div style="margin-bottom:12px;">
-          <h2 style="margin:0 0 4px;font-size:18px;color:#111;">الأجهزة الكهربائية وأدوات التجميل</h2>
-          <p style="margin:0;font-size:13px;color:#555;">اختاري القسم الفرعي المناسب لتصفح المنتجات بسهولة</p>
-        </div>
-        <div class="anaqti-subcat-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-          ${tabsHtml}
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;">
-          ${cardsHtml}
-        </div>
-      </section>
-    `;
-
-    container.querySelectorAll("[data-subkey]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        renderWidget(btn.getAttribute("data-subkey"));
-      });
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    renderWidget("all");
-  });
-})();
-</body>
-</html>
+        function mapSheetRowToProduct(row, index) {
+            const title = (row.title || row.name || "").toString().trim();
+            if (!
