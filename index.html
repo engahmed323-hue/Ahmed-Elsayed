@@ -1,301 +1,1616 @@
 <!DOCTYPE html>
+
 <html lang="ar" dir="rtl">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>أناقتي 🧸💗 | عالم مشتريات البنات</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: 'Tajawal', sans-serif;
-            background: linear-gradient(160deg, #ffe4ef 0%, #fff5f9 50%, #fff9fc 100%);
-            color: #4c0519;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-        }
 
-        @keyframes floatSoft {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-7px) rotate(3deg); }
-        }
-        @keyframes pulseHeart {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.14); }
-        }
+<meta charset="UTF-8">
 
-        .float-slow { animation: floatSoft 4.5s ease-in-out infinite; }
-        .float-delayed { animation: floatSoft 5.5s ease-in-out 1.2s infinite; }
-        .heart-beat { display: inline-block; animation: pulseHeart 2.2s ease-in-out infinite; }
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        .bg-decor {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-        .decor-item {
-            position: absolute;
-            user-select: none;
-            opacity: 0.28;
-        }
+<title>أناقتي 🧸💗 | عالم مشتريات البنات</title>
 
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 16px;
-            position: relative;
-            z-index: 1;
-        }
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 30;
-            background: rgba(255, 255, 255, 0.94);
-            border-bottom: 1px solid #fbcfe8;
-            box-shadow: 0 4px 16px rgba(244, 114, 182, 0.12);
-        }
-        .header-inner {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            padding: 12px 16px;
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-        }
-        .brand-logo {
-            position: relative;
-            width: 48px;
-            height: 48px;
-            border-radius: 18px;
-            background: linear-gradient(135deg, #ec4899, #fb7185, #f9a8d4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            box-shadow: 0 6px 14px rgba(236, 72, 153, 0.25);
-        }
-        .brand-badge {
-            position: absolute;
-            top: -5px;
-            left: -5px;
-            background: #fff;
-            border-radius: 999px;
-            padding: 1px 5px;
-            font-size: 13px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-        }
-        .brand-title {
-            margin: 0;
-            font-size: 22px;
-            font-weight: 800;
-            color: #db2777;
-            line-height: 1.1;
-        }
-        .brand-sub {
-            margin: 3px 0 0;
-            font-size: 12px;
-            color: #fb7185;
-            font-weight: 600;
-        }
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-        .search-box {
-            position: relative;
-            width: 100%;
-            max-width: 380px;
-        }
-        .search-input {
-            width: 100%;
-            padding: 10px 16px 10px 38px;
-            border-radius: 999px;
-            border: 1.5px solid #f9a8d4;
-            background: #fdf2f8;
-            color: #4c0519;
-            font-family: inherit;
-            font-size: 14px;
-            outline: none;
-        }
-        .search-input:focus {
-            border-color: #ec4899;
-            background: #fff;
-            box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.18);
-        }
-        .search-icon {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #f472b6;
-            font-size: 16px;
-            pointer-events: none;
-        }
+<style>
 
-        .hero {
-            background: linear-gradient(180deg, rgba(251, 207, 232, 0.72) 0%, rgba(252, 231, 243, 0.65) 100%);
-            text-align: center;
-            padding: 28px 16px 18px;
-            border-bottom-left-radius: 36px;
-            border-bottom-right-radius: 36px;
-        }
-        .hero-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #fff;
-            color: #db2777;
-            border: 1px solid #fbcfe8;
-            padding: 6px 16px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 800;
-            box-shadow: 0 3px 10px rgba(244, 114, 182, 0.14);
-        }
-        .hero h2 {
-            margin: 12px auto 8px;
-            max-width: 650px;
-            font-size: 28px;
-            font-weight: 800;
-            color: #881337;
-            line-height: 1.3;
-        }
-        .hero p {
-            margin: 0 auto;
-            max-width: 600px;
-            font-size: 14px;
-            color: #9f1239;
-            opacity: 0.85;
-            line-height: 1.6;
-        }
+{ box-sizing: border-box; }
+body {
 
-        .cats-section {
-            padding: 20px 0 8px;
-        }
-        .main-cats {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 9px;
-        }
-        .cat-btn {
-            border: 1.5px solid #f9a8d4;
-            background: #fff;
-            color: #881337;
-            padding: 9px 16px;
-            border-radius: 999px;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .cat-btn:hover {
-            background: #fce7f3;
-            transform: translateY(-2px);
-        }
-        .cat-btn.active {
-            background: linear-gradient(90deg, #ec4899, #f43f5e);
-            color: #fff;
-            border-color: transparent;
-            box-shadow: 0 6px 16px rgba(236, 72, 153, 0.28);
-        }
+margin: 0;
 
-        .sub-drawer {
-            margin: 16px auto 0;
-            max-width: 920px;
-            background: #fff;
-            border: 2px solid #f9a8d4;
-            border-radius: 28px;
-            padding: 18px;
-            box-shadow: 0 10px 24px rgba(244, 114, 182, 0.14);
-        }
-        .sub-drawer-header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-            border-bottom: 1px solid #fce7f3;
-        }
-        .sub-badge-main {
-            background: #fce7f3;
-            color: #be185d;
-            font-size: 12px;
-            font-weight: 800;
-            padding: 5px 12px;
-            border-radius: 999px;
-        }
-        .sub-current-text {
-            font-size: 13px;
-            font-weight: 800;
-            color: #db2777;
-        }
-        .back-all-btn {
-            background: #fff1f2;
-            color: #be123c;
-            border: 1px solid #fecdd3;
-            border-radius: 999px;
-            padding: 6px 14px;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .sub-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-            gap: 10px;
-        }
-        .sub-card-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            background: #fdf2f8;
-            color: #881337;
-            border: 1.5px solid #fbcfe8;
-            border-radius: 18px;
-            padding: 11px 12px;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .sub-card-btn:hover {
-            background: #fce7f3;
-            transform: translateY(-2px);
-        }
-        .sub-card-btn.active {
-            background: linear-gradient(90deg, #ec4899, #f43f5e);
-            color: #fff;
-            border-color: transparent;
-            box-shadow: 0 5px 14px rgba(236, 72, 153, 0.25);
-        }
+font-family: 'Tajawal', sans-serif;
 
-        main {
-            flex: 1;
-            padding: 16px 0 36px;
-        }
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 20px;
-        }
-        .product-card {
-            background: #fff;
-            border: 1.5
+background: linear-gradient(160deg, #ffe4ef 0%, #fff5f9 50%, #fff9fc 100%);
+
+color: #4c0519;
+
+min-height: 100vh;
+
+display: flex;
+
+flex-direction: column;
+
+overflow-x: hidden;
+
+}
+
+
+
+@keyframes floatSoft {
+
+0%, 100% { transform: translateY(0px) rotate(0deg); }
+
+50% { transform: translateY(-7px) rotate(3deg); }
+
+}
+
+@keyframes pulseHeart {
+
+0%, 100% { transform: scale(1); }
+
+50% { transform: scale(1.14); }
+
+}
+
+
+
+.float-slow { animation: floatSoft 4.5s ease-in-out infinite; }
+
+.float-delayed { animation: floatSoft 5.5s ease-in-out 1.2s infinite; }
+
+.heart-beat { display: inline-block; animation: pulseHeart 2.2s ease-in-out infinite; }
+
+
+
+.bg-decor {
+
+position: fixed;
+
+inset: 0;
+
+pointer-events: none;
+
+z-index: 0;
+
+overflow: hidden;
+
+}
+
+.decor-item {
+
+position: absolute;
+
+user-select: none;
+
+opacity: 0.28;
+
+}
+
+
+
+.container {
+
+width: 100%;
+
+max-width: 1200px;
+
+margin: 0 auto;
+
+padding: 0 16px;
+
+position: relative;
+
+z-index: 1;
+
+}
+
+
+
+/* الهيدر */
+
+header {
+
+position: sticky;
+
+top: 0;
+
+z-index: 30;
+
+background: rgba(255, 255, 255, 0.94);
+
+border-bottom: 1px solid #fbcfe8;
+
+box-shadow: 0 4px 16px rgba(244, 114, 182, 0.12);
+
+}
+
+.header-inner {
+
+display: flex;
+
+flex-wrap: wrap;
+
+align-items: center;
+
+justify-content: space-between;
+
+gap: 14px;
+
+padding: 12px 16px;
+
+}
+
+.brand {
+
+display: flex;
+
+align-items: center;
+
+gap: 12px;
+
+text-decoration: none;
+
+}
+
+.brand-logo {
+
+position: relative;
+
+width: 48px;
+
+height: 48px;
+
+border-radius: 18px;
+
+background: linear-gradient(135deg, #ec4899, #fb7185, #f9a8d4);
+
+display: flex;
+
+align-items: center;
+
+justify-content: center;
+
+font-size: 24px;
+
+box-shadow: 0 6px 14px rgba(236, 72, 153, 0.25);
+
+}
+
+.brand-badge {
+
+position: absolute;
+
+top: -5px;
+
+left: -5px;
+
+background: #fff;
+
+border-radius: 999px;
+
+padding: 1px 5px;
+
+font-size: 13px;
+
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+
+}
+
+.brand-title {
+
+margin: 0;
+
+font-size: 22px;
+
+font-weight: 800;
+
+color: #db2777;
+
+line-height: 1.1;
+
+}
+
+.brand-sub {
+
+margin: 3px 0 0;
+
+font-size: 12px;
+
+color: #fb7185;
+
+font-weight: 600;
+
+}
+
+
+
+.search-box {
+
+position: relative;
+
+width: 100%;
+
+max-width: 380px;
+
+}
+
+.search-input {
+
+width: 100%;
+
+padding: 10px 16px 10px 38px;
+
+border-radius: 999px;
+
+border: 1.5px solid #f9a8d4;
+
+background: #fdf2f8;
+
+color: #4c0519;
+
+font-family: inherit;
+
+font-size: 14px;
+
+outline: none;
+
+}
+
+.search-input:focus {
+
+border-color: #ec4899;
+
+background: #fff;
+
+box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.18);
+
+}
+
+.search-icon {
+
+position: absolute;
+
+left: 14px;
+
+top: 50%;
+
+transform: translateY(-50%);
+
+color: #f472b6;
+
+font-size: 16px;
+
+pointer-events: none;
+
+}
+
+
+
+/* البانر */
+
+.hero {
+
+background: linear-gradient(180deg, rgba(251, 207, 232, 0.72) 0%, rgba(252, 231, 243, 0.65) 100%);
+
+text-align: center;
+
+padding: 28px 16px 18px;
+
+border-bottom-left-radius: 36px;
+
+border-bottom-right-radius: 36px;
+
+}
+
+.hero-pill {
+
+display: inline-flex;
+
+align-items: center;
+
+gap: 8px;
+
+background: #fff;
+
+color: #db2777;
+
+border: 1px solid #fbcfe8;
+
+padding: 6px 16px;
+
+border-radius: 999px;
+
+font-size: 12px;
+
+font-weight: 800;
+
+box-shadow: 0 3px 10px rgba(244, 114, 182, 0.14);
+
+}
+
+.hero h2 {
+
+margin: 12px auto 8px;
+
+max-width: 650px;
+
+font-size: 28px;
+
+font-weight: 800;
+
+color: #881337;
+
+line-height: 1.3;
+
+}
+
+.hero p {
+
+margin: 0 auto;
+
+max-width: 600px;
+
+font-size: 14px;
+
+color: #9f1239;
+
+opacity: 0.85;
+
+line-height: 1.6;
+
+}
+
+
+
+/* الأقسام الرئيسية والفروع */
+
+.cats-section {
+
+padding: 20px 0 8px;
+
+}
+
+.main-cats {
+
+display: flex;
+
+flex-wrap: wrap;
+
+justify-content: center;
+
+gap: 9px;
+
+}
+
+.cat-btn {
+
+border: 1.5px solid #f9a8d4;
+
+background: #fff;
+
+color: #881337;
+
+padding: 9px 16px;
+
+border-radius: 999px;
+
+font-family: inherit;
+
+font-size: 13px;
+
+font-weight: 700;
+
+cursor: pointer;
+
+transition: all 0.2s ease;
+
+}
+
+.cat-btn:hover {
+
+background: #fce7f3;
+
+transform: translateY(-2px);
+
+}
+
+.cat-btn.active {
+
+background: linear-gradient(90deg, #ec4899, #f43f5e);
+
+color: #fff;
+
+border-color: transparent;
+
+box-shadow: 0 6px 16px rgba(236, 72, 153, 0.28);
+
+}
+
+
+
+.sub-drawer {
+
+margin: 16px auto 0;
+
+max-width: 920px;
+
+background: #fff;
+
+border: 2px solid #f9a8d4;
+
+border-radius: 28px;
+
+padding: 18px;
+
+box-shadow: 0 10px 24px rgba(244, 114, 182, 0.14);
+
+}
+
+.sub-drawer-header {
+
+display: flex;
+
+flex-wrap: wrap;
+
+align-items: center;
+
+justify-content: space-between;
+
+gap: 10px;
+
+padding-bottom: 12px;
+
+margin-bottom: 14px;
+
+border-bottom: 1px solid #fce7f3;
+
+}
+
+.sub-badge-main {
+
+background: #fce7f3;
+
+color: #be185d;
+
+font-size: 12px;
+
+font-weight: 800;
+
+padding: 5px 12px;
+
+border-radius: 999px;
+
+}
+
+.sub-current-text {
+
+font-size: 13px;
+
+font-weight: 800;
+
+color: #db2777;
+
+}
+
+.back-all-btn {
+
+background: #fff1f2;
+
+color: #be123c;
+
+border: 1px solid #fecdd3;
+
+border-radius: 999px;
+
+padding: 6px 14px;
+
+font-family: inherit;
+
+font-size: 12px;
+
+font-weight: 700;
+
+cursor: pointer;
+
+}
+
+.sub-grid {
+
+display: grid;
+
+grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+
+gap: 10px;
+
+}
+
+.sub-card-btn {
+
+display: flex;
+
+align-items: center;
+
+justify-content: center;
+
+gap: 7px;
+
+background: #fdf2f8;
+
+color: #881337;
+
+border: 1.5px solid #fbcfe8;
+
+border-radius: 18px;
+
+padding: 11px 12px;
+
+font-family: inherit;
+
+font-size: 13px;
+
+font-weight: 700;
+
+cursor: pointer;
+
+transition: all 0.2s ease;
+
+}
+
+.sub-card-btn:hover {
+
+background: #fce7f3;
+
+transform: translateY(-2px);
+
+}
+
+.sub-card-btn.active {
+
+background: linear-gradient(90deg, #ec4899, #f43f5e);
+
+color: #fff;
+
+border-color: transparent;
+
+box-shadow: 0 5px 14px rgba(236, 72, 153, 0.25);
+
+}
+
+
+
+/* شبكة المنتجات */
+
+main {
+
+flex: 1;
+
+padding: 16px 0 36px;
+
+}
+
+.products-grid {
+
+display: grid;
+
+grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+
+gap: 20px;
+
+}
+
+.product-card {
+
+background: #fff;
+
+border: 1.5px solid #fce7f3;
+
+border-radius: 28px;
+
+overflow: hidden;
+
+display: flex;
+
+flex-direction: column;
+
+justify-content: space-between;
+
+box-shadow: 0 8px 20px rgba(244, 114, 182, 0.08);
+
+transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+
+}
+
+.product-card:hover {
+
+transform: translateY(-6px);
+
+border-color: #f472b6;
+
+box-shadow: 0 16px 30px rgba(244, 114, 182, 0.2);
+
+}
+
+.img-wrap {
+
+position: relative;
+
+height: 215px;
+
+background: #fdf2f8;
+
+overflow: hidden;
+
+}
+
+.img-wrap img {
+
+width: 100%;
+
+height: 100%;
+
+object-fit: cover;
+
+display: block;
+
+}
+
+.tag-right {
+
+position: absolute;
+
+top: 10px;
+
+right: 10px;
+
+background: rgba(255, 255, 255, 0.95);
+
+color: #db2777;
+
+border: 1px solid #fbcfe8;
+
+font-size: 11px;
+
+font-weight: 800;
+
+padding: 4px 10px;
+
+border-radius: 999px;
+
+}
+
+.tag-left {
+
+position: absolute;
+
+top: 10px;
+
+left: 10px;
+
+background: #fdf2f8;
+
+color: #9d174d;
+
+border: 1px solid #f9a8d4;
+
+font-size: 11px;
+
+font-weight: 800;
+
+padding: 4px 10px;
+
+border-radius: 999px;
+
+}
+
+.card- {
+
+padding: 14px 16px 10px;
+
+}
+
+.product-title {
+
+margin: 0 0 10px;
+
+font-size: 15px;
+
+font-weight: 800;
+
+color: #4c0519;
+
+line-height: 1.45;
+
+min-height: 44px;
+
+}
+
+.price-row {
+
+display: flex;
+
+align-items: center;
+
+justify-content: space-between;
+
+padding-top: 8px;
+
+border-top: 1px solid #fdf2f8;
+
+}
+
+.price-label {
+
+font-size: 12px;
+
+color: #f472b6;
+
+font-weight: 700;
+
+}
+
+.price-val {
+
+font-size: 17px;
+
+font-weight: 800;
+
+color: #db2777;
+
+}
+
+.card-footer {
+
+padding: 0 16px 16px;
+
+}
+
+.buy-btn {
+
+display: block;
+
+width: 100%;
+
+text-align: center;
+
+text-decoration: none;
+
+background: linear-gradient(90deg, #ec4899, #f43f5e);
+
+color: #fff;
+
+font-weight: 800;
+
+font-size: 13px;
+
+padding: 11px 14px;
+
+border-radius: 999px;
+
+box-shadow: 0 6px 14px rgba(236, 72, 153, 0.24);
+
+}
+
+
+
+.empty-box {
+
+text-align: center;
+
+padding: 40px 20px;
+
+max-width: 420px;
+
+margin: 16px auto;
+
+background: #fff;
+
+border: 1.5px solid #fbcfe8;
+
+border-radius: 28px;
+
+}
+
+
+
+/* الفوتر */
+
+footer {
+
+background: linear-gradient(180deg, #831843, #4c0519);
+
+color: #fce7f3;
+
+text-align: center;
+
+padding: 32px 16px;
+
+border-top-left-radius: 36px;
+
+border-top-right-radius: 36px;
+
+position: relative;
+
+z-index: 1;
+
+}
+
+.footer-links {
+
+display: flex;
+
+justify-content: center;
+
+gap: 20px;
+
+margin: 10px 0 14px;
+
+}
+
+.footer-links button {
+
+background: none;
+
+border: none;
+
+color: #fbcfe8;
+
+font-family: inherit;
+
+font-size: 13px;
+
+font-weight: 700;
+
+cursor: pointer;
+
+text-decoration: underline;
+
+}
+
+
+
+/* النوافذ المنبثقة */
+
+.modal-backdrop {
+
+position: fixed;
+
+inset: 0;
+
+background: rgba(76, 5, 25, 0.55);
+
+z-index: 50;
+
+display: none;
+
+align-items: center;
+
+justify-content: center;
+
+padding: 16px;
+
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal-card {
+
+background: #fff;
+
+border: 2px solid #fbcfe8;
+
+border-radius: 28px;
+
+max-width: 480px;
+
+width: 100%;
+
+padding: 24px;
+
+box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+
+}
+
+.modal-card h3 {
+
+margin: 0 0 10px;
+
+color: #db2777;
+
+font-size: 20px;
+
+font-weight: 800;
+
+}
+
+.modal-card p {
+
+margin: 0 0 18px;
+
+color: #881337;
+
+font-size: 14px;
+
+line-height: 1.65;
+
+}
+
+.hidden { display: none !important; }
+
+</style>
+
+</head>
+
+<>
+
+
+
+<!-- قلوب ودباديب ناعمة في الخلفية -->
+
+<div class="bg-decor">
+
+<span class="decor-item float-slow" style="top: 110px; right: 24px; font-size: 32px;">🧸</span>
+
+<span class="decor-item float-delayed" style="top: 190px; left: 28px; font-size: 26px;">💗</span>
+
+<span class="decor-item float-slow" style="bottom: 130px; right: 32px; font-size: 26px;">🩷</span>
+
+<span class="decor-item float-delayed" style="bottom: 80px; left: 36px; font-size: 32px;">🧸</span>
+
+</div>
+
+
+
+<!-- الهيدر -->
+
+<header>
+
+<div class="container header-inner">
+
+<a href="#" onclick="resetAllFilters(); return false;" class="brand">
+
+<div class="brand-logo">
+
+<span>🧸</span>
+
+<span class="brand-badge heart-beat">💗</span>
+
+</div>
+
+<div>
+
+<h1 class="brand-title">أناقتي <span class="heart-beat">♥</span></h1>
+
+<p class="brand-sub">عالم مليان نعومة، قلوب ودلع 🧸🩷</p>
+
+</div>
+
+</a>
+
+
+
+<div class="search-box">
+
+<input type="text" id="searchInput" onkeyup="filterProducts()" class="search-input"
+
+placeholder="ابحثي عن لانجيري، فضة، دهب صيني، كريم، شامبو... 🩷">
+
+<span class="search-icon">♡</span>
+
+</div>
+
+</div>
+
+</header>
+
+
+
+<!-- البانر -->
+
+<section class="hero">
+
+<div class="container">
+
+<div class="hero-pill">
+
+<span class="heart-beat">💗</span>
+
+<span>أهلاً بيكم في عالم أناقتي</span>
+
+<span class="float-slow">🧸</span>
+
+</div>
+
+<h2>كل مشتريات البنات ودلعك في مكان واحد <span class="heart-beat">🩷</span></h2>
+
+<p>دوسي على أي قسم رئيسي عشان تدخلي جوه فروعه وتختاري اللي يعجبك 🧸♡</p>
+
+</div>
+
+</section>
+
+
+
+<!-- الأقسام الرئيسية والفروع -->
+
+<section class="cats-section">
+
+<div class="container">
+
+<div class="main-cats" id="mainCategoryButtons">
+
+<button type="button" data-cat="all" onclick="selectMainCategory('all')" class="cat-btn active">الكل 🩷</button>
+
+<button type="button" data-cat="lingerie" onclick="selectMainCategory('lingerie')" class="cat-btn">لبس لانجيري 💗</button>
+
+<button type="button" data-cat="accessories" onclick="selectMainCategory('accessories')" class="cat-btn">إكسسوارات ♡</button>
+
+<button type="button" data-cat="makeup" onclick="selectMainCategory('makeup')" class="cat-btn">مستحضرات تجميل 🧸</button>
+
+<button type="button" data-cat="care" onclick="selectMainCategory('care')" class="cat-btn">عناية بالبشرة والشعر 🩷</button>
+
+<button type="button" data-cat="perfumes" onclick="selectMainCategory('perfumes')" class="cat-btn">عطور ومعطرات ♥</button>
+
+<button type="button" data-cat="bags_shoes" onclick="selectMainCategory('bags_shoes')" class="cat-btn">شنط وأحذية 🎀</button>
+
+<button type="button" data-cat="detergents" onclick="selectMainCategory('detergents')" class="cat-btn">منظفات وعناية منزلية 🧼</button>
+
+</div>
+
+
+
+<!-- شاشة الفروع الداخلية -->
+
+<div id="subCategoryDrawer" class="sub-drawer hidden">
+
+<div class="sub-drawer-header">
+
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+
+<span id="currentMainTitle" class="sub-badge-main">القسم</span>
+
+<span style="color:#fda4af;">←</span>
+
+<span id="currentSubTitle" class="sub-current-text">الفرع الحالي: الكل 🩷</span>
+
+</div>
+
+<button type="button" onclick="resetAllFilters()" class="back-all-btn">الرجوع لكل الأقسام 🩷</button>
+
+</div>
+
+<div id="subCategoryGrid" class="sub-grid"></div>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- المنتجات -->
+
+<main>
+
+<div class="container">
+
+<div id="loadingIndicator" style="text-align:center; padding:28px 10px; color:#db2777; font-weight:700; font-size:14px;">
+
+جاري تجهيز أحلى المنتجات بكل حب... 🧸💗
+
+</div>
+
+
+
+<div id="productsGrid" class="products-grid"></div>
+
+
+
+<div id="noResults" class="empty-box hidden">
+
+<div style="font-size:32px; margin-bottom:8px;">🧸♡</div>
+
+<div style="font-weight:800; color:#881337; font-size:16px;">مفيش منتجات في الفرع ده حالياً.</div>
+
+<div style="color:#fb7185; font-size:12px; margin-top:4px;">جربي فرع تاني أو ارجعي لكل المنتجات 🩷</div>
+
+<button type="button" onclick="resetAllFilters()" class="cat-btn active" style="margin-top:14px;">عرض كل المنتجات 🩷</button>
+
+</div>
+
+</div>
+
+</main>
+
+
+
+<!-- الفوتر -->
+
+<footer>
+
+<div class="container">
+
+<div style="font-size:20px; font-weight:800; color:#fff;">🧸 أناقتي <span class="heart-beat">💗</span></div>
+
+<div class="footer-links">
+
+<button type="button" onclick="openModal('aboutModal')">من نحن ♡</button>
+
+<button type="button" onclick="openModal('privacyModal')">سياسة الخصوصية 🩷</button>
+
+</div>
+
+<p style="margin:0 auto 14px; max-width:560px; font-size:12px; color:#fbcfe8; line-height:1.6;">
+
+أحلى اختيارات مشتريات البنات والمنزل في مكان واحد بكل حب ونعومة 🧸💗
+
+</p>
+
+<div style="border-top:1px solid rgba(251,207,232,0.2); padding-top:12px; font-size:12px; color:#f9a8d4;">
+
+&copy; 2026 جميع الحقوق محفوظة لـ متجر أناقتي
+
+</div>
+
+</div>
+
+</footer>
+
+
+
+<!-- من نحن -->
+
+<div id="aboutModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('aboutModal')">
+
+<div class="modal-card">
+
+<h3>🧸 من نحن - أناقتي </h3>
+
+<p>متجر "أناقتي " منصة مبهجة لترشيح أحلى مشتريات البنات من لانجيري، وإكسسوارات فضة ودهب صيني، ومستحضرات تجميل، وعناية بالبشرة والشعر، وعطور، وشنط وأحذية، ومنظفات.</p>
+
+<button type="button" onclick="closeModal('aboutModal')" class="buy-btn">إغلاق 🩷</button>
+
+</div>
+
+</div>
+
+
+
+<!-- سياسة الخصوصية -->
+
+<div id="privacyModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('privacyModal')">
+
+<div class="modal-card">
+
+<h3>💗 سياسة الخصوصية</h3>
+
+<p>نحن في "أناقتي " نحترم خصوصيتك بالكامل ولا نجمع أي بيانات مالية أو بطاقات دفع داخل الموقع.</p>
+
+<button type="button" onclick="closeModal('privacyModal')" class="buy-btn">موافق ♡</button>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRA_BR28pl4ymzNuKbqRmOyAtkTAYADjesX21zrqacs1DQNKG81vyPiVkzvOVSmDWPvusXET9l_vyuk/pub?gid=0&single=true&output=csv";
+
+
+
+const categoryTree = {
+
+lingerie: {
+
+title: "لبس لانجيري 💗",
+
+aliases: ["lingerie", "لانجيري", "لبس لانجيري", "ملابس داخلية"],
+
+subs: [
+
+{ key: "all", name: "الكل 🩷", icon: "🩷", aliases: ["all", "الكل"] },
+
+{ key: "sets", name: "أطقم لانجيري ♡", icon: "♡", aliases: ["sets", "أطقم", "اطقم", "أطقم لانجيري"] },
+
+{ key: "babydoll", name: "بيبي دول ودانتيل 🧸", icon: "🧸", aliases: ["babydoll", "بيبي دول", "دانتيل"] },
+
+{ key: "sleepwear", name: "ملابس نوم وستان ♥", icon: "♥", aliases: ["sleepwear", "نوم", "ستان", "ملابس نوم"] },
+
+{ key: "robes_pajamas", name: "بيجامات وروب 🩷", icon: "🩷", aliases: ["robes_pajamas", "بيجامات", "روب"] }
+
+]
+
+},
+
+accessories: {
+
+title: "إكسسوارات ♡",
+
+aliases: ["accessories", "إكسسوارات", "اكسسوارات", "اكسسورات"],
+
+subs: [
+
+{ key: "all", name: "الكل 🩷", icon: "🩷", aliases: ["all", "الكل"] },
+
+{ key: "silver", name: "فضة ♡", icon: "♡", aliases: ["silver", "فضة", "فضه"] },
+
+{ key: "gold_plated_chinese", name: "فضة دهب صيني 🧸", icon: "🧸", aliases: ["gold_plated_chinese", "فضة دهب صيني", "فضه دهب صيني", "دهب صيني", "ذهب صيني"] },
+
+{ key: "bracelets_rings", name: "أساور وخواتم 💗", icon: "💗", aliases: ["bracelets_rings", "أساور", "اساور", "خواتم"] },
+
+{ key: "necklaces_earrings", name: "سلاسل وحلقان ♥", icon: "♥", aliases: ["necklaces_earrings", "سلاسل", "حلقان", "عقود"] },
+
+{ key: "watches_hair", name: "ساعات وشعر 🎀", icon: "🎀", aliases: ["watches_hair", "ساعات", "شعر", "توك"] }
+
+]
+
+},
+
+makeup: {
+
+title: "مستحضرات تجميل 🧸",
+
+aliases: ["makeup", "مكياج", "مستحضرات تجميل", "ميك اب"],
+
+subs: [
+
+{ key: "all", name: "الكل 🩷", icon: "🩷", aliases: ["all", "الكل"] },
+
+{ key: "lips_eyes", name: "روج ومسكرا وأيلاينر ♡", icon: "♡", aliases: ["lips_eyes", "روج", "مسكرا", "أيلاينر", "شفاه", "عيون"] },
+
+{ key: "face_makeup", name: "فاونديشن وبلاشر 💗", icon: "💗", aliases: ["face_makeup", "فاونديشن", "بلاشر", "كونسيلر"] },
+
+{ key: "palettes_brushes", name: "ظلال وفرش ميك أب 🧸", icon: "🧸", aliases: ["palettes_brushes", "ظلال", "فرش", "باليت"] },
+
+{ key: "nails", name: "مناكير وأظافر ♥", icon: "♥", aliases: ["nails", "مناكير", "أظافر", "اظافر"] }
+
+]
+
+},
+
+care: {
+
+title: "عناية بالبشرة والشعر 🩷",
+
+aliases: ["care", "skincare", "haircare", "عناية", "العناية بالبشرة", "العناية بالشعر", "عناية بالبشرة والشعر"],
+
+subs: [
+
+{ key: "all", name: "الكل 🩷", icon: "🩷", aliases: ["all", "الكل"] },
+
+{ key: "creams", name: "كريمات ♡", icon: "♡", aliases: ["creams", "كريمات", "كريم"] },
+
+{ key: "shampoos", name: "شامبوهات 🧸", icon: "🧸", aliases: ["shampoos", "شامبوهات", "شامبو"] },
+
+{ key: "serums_cleansers", name: "سيروم وغسول 💗", icon: "💗", aliases: ["serums_cleansers", "سيروم", "غسول"] },
+
+{ key: "conditioners_masks", name: "بلسم وحمام كريم وماسك ♥", icon: "♥", aliases: ["conditioners_masks", "بلسم", "حمام كريم", "ماسك", "ماسكات"] },
+
+{ key: "care_tools", name: "أدوات عناية 🎀", icon: "🎀", aliases: ["care_tools", "أدوات", "ادوات", "رولر", "ديرما"] }
+
+]
+
+},
+
+perfumes: {
+
+title: "عطور ومعطرات ♥",
+
+aliases: ["perfumes", "عطور", "عطور ومعطرات", "برفانات"],
+
+subs: [
+
+{ key: "all", name: "الكل 🩷", icon: "🩷", aliases: ["all", "الكل"] },
+
+{ key: "perfume_bottles", name: "برفانات وعطور ♡", icon: "♡", aliases: ["perfume_bottles", "برفان", "برفانات", "عطر"] },
+
+{ key: "_hair_mists", name: "معطرات جسم وشعر 💗", icon: "💗", aliases: ["_hair_mists", "معطر", "معطرات", "بودي ميست", "هير ميست"] },
+
+{ key: "musk_makhmarriya", name: "مخمريات ومسك 🧸", icon: "🧸", aliases: ["musk_makhmarriya", "مخمريات", "مخمريه", "مسك"] }
+
+]
+
+},
+
+bags_shoes: {
+
+title: "شنط وأحذية 🎀",
+
+aliases: ["bags_shoes", "شنط", "أحذية", "احذية", "شنط وأحذية"],
+
+subs: [
+
+{ key: "all", name: "الكل 🩷", icon: "🩷", aliases: ["all", "الكل"] },
+
+{ key: "handbags", name: "شنط يد وكروس ♡", icon: "♡", aliases: ["handbags", "شنط", "شنطة", "كروس"] },
+
+{ key: "wallets", name: "محافظ 💗", icon: "💗", aliases: ["wallets", "محافظ", "محفظة"] },
+
+{ key: "shoes_slippers", name: "أحذية وكوتشيات وسليبرز 🧸", icon: "🧸", aliases: ["shoes_slippers", "أحذية", "احذية", "كوتشي", "سليبر", "شباشب"] }
+
+]
+
+},
+
+detergents: {
+
+title: "منظفات وعناية منزلية 🧼",
+
+aliases: ["detergents", "منظفات", "منظفات وعناية منزلية"],
+
+subs: [
+
+{ key: "all", name: "الكل 🩷", icon: "🩷", aliases: ["all", "الكل"] },
+
+{ key: "surface_cleaners", name: "منظفات ومطهرات ♡", icon: "♡", aliases: ["surface_cleaners", "منظفات", "مطهر", "مطهرات"] },
+
+{ key: "laundry_dish", name: "غسيل وأطباق 💗", icon: "💗", aliases: ["laundry_dish", "غسيل", "أطباق", "اطباق", "مواعين"] },
+
+{ key: "air_fresheners", name: "معطرات جو ومفروشات 🧸", icon: "🧸", aliases: ["air_fresheners", "معطر جو", "مفروشات"] }
+
+]
+
+}
+
+};
+
+const fallbackProducts = [
+
+{
+
+id: 1,
+
+title: "سلسلة فضة إيطالي عيار 925 بتصميم قلب ودبدوب رقيق",
+
+category: "accessories",
+
+categoryName: "إكسسوارات",
+
+subcategory: "silver",
+
+subcategoryName: "فضة",
+
+price: "450 ج.م",
+
+image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=500&q=80",
+
+affiliateUrl: "#"
+
+},
+
+{
+
+id: 2,
+
+title: "طقم أساور وخواتم فضة دهب صيني لامع ضد الصدأ",
+
+category: "accessories",
+
+categoryName: "إكسسوارات",
+
+subcategory: "gold_plated_chinese",
+
+subcategoryName: "فضة دهب صيني",
+
+price: "240 ج.م",
+
+image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=500&q=80",
+
+affiliateUrl: "#"
+
+},
+
+{
+
+id: 3,
+
+title: "كريم مرطب عميق للوجه والجسم برائحة الورد 200 مل",
+
+category: "care",
+
+categoryName: "عناية بالبشرة والشعر",
+
+subcategory: "creams",
+
+subcategoryName: "كريمات",
+
+price: "280 ج.م",
+
+image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=500&q=80",
+
+affiliateUrl: "#"
+
+},
+
+{
+
+id: 4,
+
+title: "شامبو خالي من السلفات للشعر الناعم والمصبوغ 400 مل",
+
+category: "care",
+
+categoryName: "عناية بالبشرة والشعر",
+
+subcategory: "shampoos",
+
+subcategoryName: "شامبوهات",
+
+price: "210 ج.م",
+
+image: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=500&q=80",
+
+affiliateUrl: "#"
+
+},
+
+{
+
+id: 5,
+
+title: "طقم لانجيري دانتيل ناعم بتصميم أنثوي مريح",
+
+category: "lingerie",
+
+categoryName: "لبس لانجيري",
+
+subcategory: "sets",
+
+subcategoryName: "أطقم لانجيري",
+
+price: "390 ج.م",
+
+image: "https://images.unsplash.com/photo-1582538885592-e70a5d7ab3d3?auto=format&fit=crop&w=500&q=80",
+
+affiliateUrl: "#"
+
+},
+
+{
+
+id: 6,
+
+title: "أحمر شفاه سائل مطفي ثابت بلون وردي جذاب",
+
+category: "makeup",
+
+categoryName: "مستحضرات تجميل",
+
+subcategory: "lips_eyes",
+
+subcategoryName: "روج ومسكرا وأيلاينر",
+
+price: "260 ج.م",
+
+image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=500&q=80",
+
+affiliateUrl: "#"
+
+},
+
+{
+
+id: 7,
+
+title: "برفان حريمي بلمسة فانيليا وورد ناعم 50 مل",
+
+category: "perfumes",
+
+categoryName: "عطور ومعطرات",
+
+subcategory: "perfume_bottles",
+
+subcategoryName: "برفانات وعطور",
+
+price: "520 ج.م",
+
+image: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=500&q=80",
+
+affiliateUrl: "#"
+
+},
+
+{
+
+id: 8,
+
+title: "شنطة يد بينك ناعمة بحزام كروس أنيق",
+
+category: "bags_shoes",
+
+categoryName: "شنط وأحذية",
+
+subcategory: "handbags",
+
+subcategoryName: "شنط يد وكروس وظهر",
+
+price: "490 ج.م",
+
+image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=500&q=80",
+
+affiliateUrl: "#"
+
+},
+
+{
+
+id: 9,
+
+title: "منظف ومطهر متعدد الاستخدامات برائحة اللافندر 1 لتر",
+
+category: "detergents",
+
+categoryName: "منظفات وعناية منزلية",
+
+subcategory: "surface_cleaners",
+
+subcategoryName: "منظفات ومطهرات",
+
+price: "85 ج.م",
+
+image: "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=500&q=80",
+
+affiliateUrl: "#"
+
+}
+
+];
+
+
+
+let allProducts = [];
+
+let currentMainCategory = 'all';
+
+let currentSubCategory = 'all';
+
+let currentSubName = 'الكل 🩷';
+
+
+
+function normalizeText(val) {
+
+return (val || '').toString().trim().toLowerCase();
+
+}
+
+
+
+function hideLoader() {
+
+const loader = document.getElementById('loadingIndicator');
+
+if (loader) loader.classList.add('hidden');
+
+}
+
+
+
+function loadProducts() {
+
+allProducts = fallbackProducts;
+
+hideLoader();
+
+renderProducts(allProducts);
+
+
+
+if (GOOGLE_SHEET_CSV_URL && typeof Papa !== 'undefined') {
+
+Papa.parse(GOOGLE_SHEET_CSV_URL, {
+
+download: true,
+
+header: true,
+
+skipEmptyLines: true,
+
+complete: function(results) {
+
+if (results && Array.isArray(results.data) && results.data.length > 0) {
