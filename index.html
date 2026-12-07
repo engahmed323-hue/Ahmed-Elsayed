@@ -1308,7 +1308,7 @@
             });
         })();
     </script>
-  <!-- ===== بداية نظام السلة الأيقونية وأرقام الواتساب وخصم المخزون (بلوك مستقل) ===== -->
+<!-- ===== بداية نظام السلة الأيقونية وأرقام الواتساب وخصم المخزون (بلوك مستقل) ===== -->
 <style>
   #anaqti-fab-btn {
     position: fixed;
@@ -1369,41 +1369,41 @@
     box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
   }
   .anaqti-card-cart-row {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    margin-top: 8px !important;
-    width: 100% !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    width: 100%;
   }
   .anaqti-card-add-btn {
-    flex: 1 1 auto !important;
-    padding: 9px 12px !important;
-    border-radius: 999px !important;
-    border: 1.5px solid #f472b6 !important;
-    background: #fdf2f8 !important;
-    color: #be185d !important;
-    font-family: 'Tajawal', sans-serif !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    cursor: pointer !important;
-    text-align: center !important;
+    flex: 1 1 auto;
+    padding: 9px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #f472b6;
+    background: #fdf2f8;
+    color: #be185d;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
   }
   .anaqti-card-add-btn:disabled {
-    opacity: 0.55 !important;
-    cursor: not-allowed !important;
+    opacity: 0.55;
+    cursor: not-allowed;
   }
   .anaqti-card-stock-pill {
-    flex: 0 0 auto !important;
-    padding: 6px 10px !important;
-    border-radius: 999px !important;
-    background: #fce7f3 !important;
-    border: 1px solid #f9a8d4 !important;
-    color: #881337 !important;
-    font-family: 'Tajawal', sans-serif !important;
-    font-size: 11px !important;
-    font-weight: 800 !important;
-    white-space: nowrap !important;
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #fce7f3;
+    border: 1px solid #f9a8d4;
+    color: #881337;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
   }
 </style>
 
@@ -1423,12 +1423,14 @@
     { label: "واتساب 2 — 201114181898", number: "201114181898" }
   ];
 
-  const CART_KEY = "anaqti_cart_items_v5";
-  const COMMITTED_STOCK_KEY = "anaqti_committed_stock_v5";
+  const CART_KEY = "anaqti_cart_items_v6";
+  const COMMITTED_STOCK_KEY = "anaqti_committed_stock_v6";
 
   let cart = [];
   let committedStock = {};
   let showWaChoices = false;
+  let gridObserver = null;
+  let isDecorating = false;
 
   function loadState() {
     try {
@@ -1489,9 +1491,7 @@
 
   function findProductForCard(card, fallbackIndex) {
     const pool = getProductsPool();
-    const cardTitle = (
-      card.querySelector(".product-title, h3, h2, .title")?.textContent || ""
-    ).trim();
+    const cardTitle = (card.querySelector(".product-title")?.textContent || "").trim();
 
     if (pool.length) {
       if (cardTitle) {
@@ -1500,20 +1500,6 @@
       }
       if (pool[fallbackIndex]) return pool[fallbackIndex];
     }
-
-    // fallback لو لم تكن المصفوفة مكشوفة على window: فحص نص الكارت إن كان يذكر "خاص"
-    const cardText = (card.textContent || "").trim();
-    if (cardTitle && /\bخاص\b/.test(cardText)) {
-      const priceText = card.textContent.match(/([0-9,]+(?:\.[0-9]+)?)\s*ج\.?م/)?.[1] || "0";
-      return {
-        id: cardTitle,
-        title: cardTitle,
-        price: parsePrice(priceText),
-        type: "خاص",
-        stock: 10
-      };
-    }
-
     return null;
   }
 
@@ -1574,7 +1560,10 @@
     if (idx === -1) return;
 
     const item = cart[idx];
-    const poolMatch = getProductsPool().find((p) => getProductKey(p) === key) || item.productRef || { type: "خاص", stock: 0 };
+    const poolMatch =
+      getProductsPool().find((p) => getProductKey(p) === key) ||
+      item.productRef ||
+      { type: "خاص", stock: 0 };
 
     if (delta > 0) {
       const availNow = getDisplayAvailableStockByKey(key, poolMatch);
@@ -1619,7 +1608,8 @@
     ].join("\n");
 
     cart.forEach((item) => {
-      const product = getProductsPool().find((p) => getProductKey(p) === item.key) || item.productRef;
+      const product =
+        getProductsPool().find((p) => getProductKey(p) === item.key) || item.productRef;
       if (!isOwnStockProduct(product)) return;
       const currentBase = getBaseStockByKey(item.key, product);
       committedStock[item.key] = Math.max(0, currentBase - item.qty);
@@ -1658,7 +1648,10 @@
     const itemsHtml = cart.length
       ? cart
           .map((item) => {
-            const product = getProductsPool().find((p) => getProductKey(p) === item.key) || item.productRef || { type: "خاص", stock: 0 };
+            const product =
+              getProductsPool().find((p) => getProductKey(p) === item.key) ||
+              item.productRef ||
+              { type: "خاص", stock: 0 };
             const availNow = getDisplayAvailableStockByKey(item.key, product);
             return `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #fce7f3;">
@@ -1743,64 +1736,84 @@
     );
   }
 
+  function observeGridSafely() {
+    const grid = document.getElementById("productsGrid");
+    if (!grid || typeof MutationObserver === "undefined") return;
+    if (!gridObserver) {
+      gridObserver = new MutationObserver(() => {
+        if (isDecorating) return;
+        requestAnimationFrame(() => decorateProductCards());
+      });
+    }
+    gridObserver.observe(grid, { childList: true });
+  }
+
   function decorateProductCards() {
+    if (isDecorating) return;
     const grid = document.getElementById("productsGrid");
     if (!grid) return;
 
     const cards = grid.querySelectorAll(".product-card");
     if (!cards.length) return;
 
-    cards.forEach((card, idx) => {
-      const product = findProductForCard(card, idx);
-      const existingRow = card.querySelector(".anaqti-card-cart-row");
+    isDecorating = true;
+    if (gridObserver) gridObserver.disconnect();
 
-      if (!product || !isOwnStockProduct(product)) {
-        if (existingRow) existingRow.remove();
-        return;
-      }
+    try {
+      cards.forEach((card, idx) => {
+        const product = findProductForCard(card, idx);
+        const existingRow = card.querySelector(".anaqti-card-cart-row");
 
-      const key = getProductKey(product, idx + 1);
-      const anchorEl =
-        card.querySelector("a.buy-btn, .buy-btn, a[href*='wa.me'], button.buy-btn") ||
-        card.lastElementChild;
-      if (!anchorEl || !anchorEl.parentElement) return;
+        if (!product || !isOwnStockProduct(product)) {
+          if (existingRow) existingRow.remove();
+          return;
+        }
 
-      const availNow = getDisplayAvailableStockByKey(key, product);
-      const stockText = availNow > 0 ? `متاح: ${availNow}` : "نفد المخزون";
+        const key = getProductKey(product, idx + 1);
+        const anchorEl =
+          card.querySelector("a.buy-btn, .buy-btn") || card.lastElementChild;
+        if (!anchorEl || !anchorEl.parentElement) return;
 
-      let row = existingRow;
-      if (!row) {
-        row = document.createElement("div");
-        row.className = "anaqti-card-cart-row";
+        const availNow = getDisplayAvailableStockByKey(key, product);
+        const stockText = availNow > 0 ? `متاح: ${availNow}` : "نفد المخزون";
 
-        const addBtn = document.createElement("button");
-        addBtn.type = "button";
-        addBtn.className = "anaqti-card-add-btn";
-        addBtn.textContent = "أضف للسلة 🛍️";
+        let row = existingRow;
+        if (!row) {
+          row = document.createElement("div");
+          row.className = "anaqti-card-cart-row";
 
-        const stockPill = document.createElement("span");
-        stockPill.className = "anaqti-card-stock-pill";
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "anaqti-card-add-btn";
+          addBtn.textContent = "أضف للسلة 🛍️";
 
-        row.appendChild(addBtn);
-        row.appendChild(stockPill);
-        anchorEl.insertAdjacentElement("afterend", row);
-      }
+          const stockPill = document.createElement("span");
+          stockPill.className = "anaqti-card-stock-pill";
 
-      const addBtn = row.querySelector(".anaqti-card-add-btn");
-      const stockPill = row.querySelector(".anaqti-card-stock-pill");
+          row.appendChild(addBtn);
+          row.appendChild(stockPill);
+          anchorEl.insertAdjacentElement("afterend", row);
+        }
 
-      if (addBtn) {
-        addBtn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          addToCartFromProduct(product, key, 1);
-        };
-        addBtn.disabled = availNow <= 0;
-      }
-      if (stockPill) {
-        stockPill.textContent = stockText;
-      }
-    });
+        const addBtn = row.querySelector(".anaqti-card-add-btn");
+        const stockPill = row.querySelector(".anaqti-card-stock-pill");
+
+        if (addBtn) {
+          addBtn.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            addToCartFromProduct(product, key, 1);
+          };
+          addBtn.disabled = availNow <= 0;
+        }
+        if (stockPill && stockPill.textContent !== stockText) {
+          stockPill.textContent = stockText;
+        }
+      });
+    } finally {
+      isDecorating = false;
+      observeGridSafely();
+    }
   }
 
   function syncAllUI() {
@@ -1825,21 +1838,7 @@
       if (e.target === backdrop) backdrop.classList.remove("open");
     });
 
-    if (typeof MutationObserver !== "undefined") {
-      const obs = new MutationObserver(() => {
-        decorateProductCards();
-        updateFabCounter();
-      });
-      obs.observe(document.body, { childList: true, subtree: true });
-    }
-
-    // فحص متكرر خفيف في أول ثوانٍ لضمان الالتقاط حتى لو تأخر تحميل بيانات الشيت
-    let ticks = 0;
-    const timer = setInterval(() => {
-      decorateProductCards();
-      ticks += 1;
-      if (ticks >= 25) clearInterval(timer);
-    }, 400);
+    observeGridSafely();
   }
 
   if (document.readyState === "loading") {
