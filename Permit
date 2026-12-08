@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج فتح وإغلاق أمر شغل - Work Order</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+
+        :root {
+            --primary-color: #1a365d;
+            --border-color: #2d3748;
+            --bg-light: #f7fafc;
+            --accent-color: #2b6cb0;
+            --danger-color: #c53030;
+            --success-color: #276749;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #e2e8f0;
+            margin: 0;
+            padding: 20px;
+            color: #1a202c;
+        }
+
+        .page-container {
+            max-width: 210mm;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 25px 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+            position: relative;
+        }
+
+        /* شارة حالة أمر الشغل */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+        .status-open { background-color: #ebf8ff; color: #2b6cb0; border: 1px solid #2b6cb0; }
+        .status-extended { background-color: #fffaf0; color: #c05621; border: 1px solid #c05621; }
+        .status-closed { background-color: #f0fff4; color: #276749; border: 1px solid #276749; }
+
+        /* ترويسة الشركة */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .company-info h1 {
+            margin: 0;
+            font-size: 22px;
+            color: var(--primary-color);
+        }
+
+        .company-info h2 {
+            margin: 4px 0 0 0;
+            font-size: 16px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        .doc-title {
+            text-align: center;
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+        }
+
+        .doc-title h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .doc-title span {
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* تنسيق الأقسام */
+        .section {
+            border: 1.5px solid var(--border-color);
+            margin-bottom: 15px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 6px 12px;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-body {
+            padding: 12px;
+        }
+
+        .disabled-section {
+            background-color: #f1f5f9;
+            opacity: 0.75;
+        }
+
+        /* الشبكات والحقول */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #2d3748;
+        }
+
+        input[type="text"],
+        input[type="datetime-local"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #fff;
+            transition: border-color 0.2s;
+        }
+
+        input:disabled, select:disabled, textarea:disabled {
+            background-color: #edf2f7;
+            color: #4a5568;
+            cursor: not-allowed;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: #ebf8ff;
+        }
+
+        /* رقم أمر الشغل التسلسلي */
+        .wo-number-box {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            direction: ltr;
+        }
+
+        .wo-prefix {
+            background: #edf2f7;
+            padding: 7px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-weight: 700;
+            color: var(--primary-color);
+            white-space: nowrap;
+        }
+
+        /* خطوات العزل */
+        .isolation-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .isolation-row span {
+            font-weight: bold;
+            min-width: 28px;
+            text-align: center;
+            background: #edf2f7;
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e0;
+        }
+
+        /* الأزرار */
+        .btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .btn-add { background-color: #38a169; color: white; }
+        .btn-add:hover { background-color: #2f855a; }
+
+        .btn-remove { background-color: var(--danger-color); color: white; padding: 6px 10px; }
+        .btn-remove:hover { background-color: #9b2c2c; }
+
+        .btn-toggle { background-color: #ecc94b; color: #1a202c; }
+        .btn-toggle:hover { background-color: #d69e2e; }
+
+        .btn-close-wo {
+            background-color: var(--success-color);
+            color: white;
+            width: 100%;
+            padding: 10px;
+            font-size: 15px;
+            margin-top: 12px;
+        }
+        .btn-close-wo:hover { background-color: #22543d; }
+
+        /* تعليمات الأمن الصناعي */
+        .safety-box {
+            background-color: #fffaf0;
+            border-right: 4px solid #dd6b20;
+            padding: 10px 15px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .safety-box ul {
+            margin: 0;
+            padding-right: 20px;
+        }
+
+        /* مربعات التوقيع */
+        .signature-box {
+            border: 1px dashed #a0aec0;
+            padding: 10px;
+            border-radius: 4px;
+            background-color: var(--bg-light);
+            text-align: center;
+        }
+
+        .signature-input {
+            margin-top: 8px;
+            text-align: center;
+            font-weight: 600;
+            border: none !important;
+            border-bottom: 1px solid #4a5568 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+        }
+
+        .signature-label {
+            margin-top: 4px;
+            font-size: 11px;
+            color: #4a5568;
+        }
+
+        /* أزرار التحكم بالصفحة */
+        .controls-bar {
+            max-width: 210mm;
+            margin: 0 auto 15px auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .btn-print { background-color: var(--primary-color); color: white; font-size: 15px; padding: 10px 25px; }
+        .btn-print:hover { background-color: #2c5282; }
+
+        .btn-reset { background-color: #718096; color: white; font-size: 15px; padding: 10px 20px; }
+        .btn-reset:hover { background-color: #4a5568; }
+
+        /* إعدادات الطباعة */
+        @media print {
+            body { background: none; padding: 0; }
+            .page-container { box-shadow: none; padding: 10px; max-width: 100%; }
+            .controls-bar, .no-print { display: none !important; }
+            input, select, textarea { border: 1px solid #718096 !important; background: transparent !important; }
+            .disabled-section { opacity: 1; background: transparent; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شريط الأزرار العلوي -->
+    <div class="controls-bar no-print">
+        <button type="button" class="btn btn-print" onclick="window.print()">🖨️ طباعة أمر الشغل / حفظ PDF</button>
+        <button type="button" class="btn btn-reset" onclick="resetForm()">🔄 فتح أمر شغل جديد (تحديث التسلسل)</button>
+    </div>
+
+    <div class="page-container" id="workOrderForm">
+        <!-- البيانات الثابتة: اسم الشركة والقطاع -->
+        <div class="header">
+            <div class="company-info">
+                <h1>شركة إنتاج الطاقة والخدمات الصناعية</h1>
+                <h2>القطاع: قطاع التشغيل والصيانة الهندسية</h2>
+                <div id="woStatusBadge" class="status-badge status-open">الحالة: مفتوح (قيد التنفيذ)</div>
+            </div>
+            <div class="doc-title">
+                <h3>أمر شغل صيانة</h3>
+                <span>WORK ORDER PERMIT</span>
+            </div>
+        </div>
+
+        <!-- أولاً: البيانات الأساسية لأمر الشغل -->
+        <div class="section">
+            <div class="section-header">
+                <span>أولاً: بيانات فتح أمر الشغل والجهة المختصة</span>
+            </div>
+            <div class="section-body">
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>1. رقم أمر الشغل (التسلسل):</label>
+                        <div class="wo-number-box">
+                            <span class="wo-prefix" id="woPrefix">2026 -</span>
+                            <input type="text" id="woSerial" value="0001" style="font-weight: bold; text-align: center;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>2. القسم المختص (منفذ الصيانة):</label>
+                        <select id="department" onchange="updateDeptCode()">
+                            <option value="">-- اختر القسم --</option>
+                            <option value="BOI">صيانة الغلايات (Boilers)</option>
+                            <option value="TUR">صيانة التربينات (Turbines)</option>
+                            <option value="ELE">صيانة الكهرباء (Electrical)</option>
+                            <option value="INS">صيانة الأجهزة الدقيقة (Instruments)</option>
+<option value="Chem">قسم الكيمياء (Chemistery)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>3. اسم المهندس فاتح أمر الشغل:</label>
+                        <input type="text" id="creatorName" placeholder="اكتب اسم المهندس...">
+                    </div>
+                </div>
+
+                <div class="grid-3" style="margin-top: 12px;">
+                    <div class="form-group">
+                        <label>اسم المعدة / الوحدة:</label>
+                        <input type="text" placeholder="مثال: مضخة تغذية الغلاية 1A">
+                    </div>
+                    <div class="form-group">
+                        <label>الرقم التعريفي للمعدة (Tag No):</label>
+                        <input type="text" placeholder="مثال: BFP-101A" style="direction: ltr; text-align: right;">
+                    </div>
+                    <div class="form-group">
+                        <label>درجة الأولوية:</label>
+                        <select>
+                            <option value="normal">عادي (Normal)</option>
+                            <option value="urgent">عاجل (Urgent)</option>
+                            <option value="emergency">طارئ جداً (Emergency)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ثانياً: توصيف العطل -->
+        <div class="section">
+            <div class="section-header">
+                <span>ثانياً: توصيف العطل والأعمال المطلوبة</span>
+            </div>
+            <div class="section-body">
+                <textarea rows="3" placeholder="اكتب وصفاً دقيقاً للعطل، الأعراض الظاهرة، والأعمال المطلوب تنفيذها..."></textarea>
+            </div>
+        </div>
+
+        <!-- رابعاً: خطوات العزل (بحد أقصى 5 خطوات) -->
+        <div class="section">
+            <div class="section-header">
+                <span>رابعاً: خطوات العزل الميكانيكي والكهربائي (بحد أقصى 5 خطوات)</span>
+                <button type="button" class="btn btn-add no-print" id="addIsolationBtn" onclick="addIsolationStep()">+ إضافة خطوة عزل (1/5)</button>
+            </div>
+            <div class="section-body" id="isolationContainer">
+                <div class="isolation-row">
+                    <span>1</span>
+                    <input type="text" placeholder="الخطوة الأولى (مثال: فصل القاطع الكهربائي الرئيسي ووضع قفل LOTO)...">
+                </div>
+            </div>
+        </div>
+
+        <!-- خامساً: تعليمات الأمن الصناعي (ثابتة) -->
+        <div class="section">
+            <div class="section-header" style="background-color: #c05621;">
+                <span>خامساً: تعليمات الأمن الصناعي والسلامة المهنية (إلزامية)</span>
+            </div>
+            <div class="section-body safety-box">
+                <ul>
+                    <li><strong>مهمات الوقاية الشخصية (PPE):</strong> الالتزام التام بارتداء الخوذة، حذاء السلامة، النظارة الواقية، والقفازات المناسبة لطبيعة العمل طوال فترة التواجد بالموقع.</li>
+                    <li><strong>تأمين العزل (LOTO):</strong> يُحظر تماماً البدء في أي عمل قبل التأكد من تنفيذ كافة خطوات العزل المذكورة أعلاه، ووضع بطاقات التحذير والأقفال الخاصة.</li>
+                    <li><strong>تصاريح الأعمال الخاصة:</strong> في حال وجود أعمال لحام/قطع (عمل ساخن) أو دخول أماكن مغلقة أو عمل على ارتفاعات، يجب استخراج تصريح فرعي مستقل وقياس نسبة الغازات.</li>
+                    <li><strong>نظافة الموقع:</strong> الالتزام بترتيب موقع العمل وإزالة المخلفات والزيوت فور الانتهاء وقبل تسليم المعدة للتشغيل.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- سادساً وسابعاً: الفترة الزمنية واعتماد مدير عام التشغيل -->
+        <div class="section">
+            <div class="section-header">
+                <span>سادساً وسابعاً: فترة سريان أمر الشغل واعتماد التشغيل</span>
+            </div>
+            <div class="section-body">
+                <div class="grid-3" style="align-items: center;">
+                    <div class="form-group">
+                        <label>بداية أمر الشغل (من):</label>
+                        <input type="datetime-local" id="startDate">
+                    </div>
+                    <div class="form-group">
+                        <label>نهاية أمر الشغل (إلى):</label>
+                        <input type="datetime-local" id="endDate">
+                    </div>
+                    <div class="signature-box">
+                        <strong>اعتماد مدير عام التشغيل</strong>
+                        <input type="text" class="signature-input" placeholder="اكتب اسم المدير للاعتماد...">
+                        <div class="signature-label">الاسم / التوقيع والختم</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تاسعاً: خانة تمديد أمر الشغل (مفعلة بزر تحكم) -->
+        <div class="section">
+            <div class="section-header" style="background-color: #2b6cb0;">
+                <span>تاسعاً: تمديد فترة أمر الشغل</span>
+                <button type="button" class="btn btn-toggle no-print" id="toggleExtBtn" onclick="toggleExtension()">🔓 تفعيل طلب التمديد</button>
+            </div>
+            <div class="section-body disabled-section" id="extensionBody">
+                <div class="grid-3" style="align-items: center;">
+                    <div class="form-group">
+                        <label>تمديد العمل حتى تاريخ ووقت:</label>
+                        <input type="datetime-local" id="extDate" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>سبب التمديد:</label>
+                        <input type="text" id="extReason" placeholder="اذكر مبررات تمديد الوقت..." disabled>
+                    </div>
+                    <div class="signature-box">
+                        <strong>موافقة مدير التشغيل على التمديد</strong>
+                        <input type="text" id="extSign" class="signature-input" placeholder="توقيع مدير التشغيل..." disabled>
+                        <div class="signature-label">الاسم / التوقيع والوقت</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- عاشراً: غلق أمر الشغل (مفعل بزر إغلاق نهائي) -->
+        <div class="section">
+            <div class="section-header" style="background-color: #276749;">
+                <span>عاشراً: إتمام العمل وإغلاق أمر الشغل</span>
+            </div>
+            <div class="section-body">
+                <div style="margin-bottom: 12px; font-size: 13px; background: #f0fff4; padding: 8px; border-radius: 4px; border: 1px solid #c6f6d5;">
+                    <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
+                        <input type="checkbox" id="lotoCheck" style="width: 18px; height: 18px;"> 
+                        <span>نقر بأن أعمال الصيانة قد تمت بنجاح، وتمت إزالة كافة أقفال وعلامات العزل (LOTO)، والمعدة جاهزة وآمنة للتشغيل.</span>
+                    </label>
+                </div>
+                <div class="grid-2">
+                    <div class="signature-box">
+                        <strong>توقيع مهندس الصيانة المختص (المُنفذ)</strong>
+                        <input type="text" id="closeMaintSign" class="signature-input" placeholder="اكتب اسم مهندس الصيانة...">
+                        <div class="signature-label">الاسم / التوقيع</div>
+                    </div>
+                    <div class="signature-box">
+                        <strong>توقيع مدير التشغيل (المُستلم)</strong>
+                        <input type="text" id="closeOpsSign" class="signature-input" placeholder="اكتب اسم مدير التشغيل...">
+                        <div class="signature-label">الاسم / التوقيع</div>
+                    </div>
+                </div>
+                <div id="closeTimestamp" style="text-align: center; font-size: 12px; color: #276749; font-weight: bold; margin-top: 8px; display: none;"></div>
+                <button type="button" class="btn btn-close-wo no-print" id="closeWoBtn" onclick="closeWorkOrder()">🔒 اعتماد وإغلاق أمر الشغل نهائياً</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isolationCount = 1;
+        const maxIsolations = 5;
+        let isExtended = false;
+        let isClosed = false;
+
+        // 1. دالة إضافة خطوة عزل (حتى 5 خطوات)
+        function addIsolationStep() {
+            if (isClosed) return;
+            if (isolationCount >= maxIsolations) {
+                alert("الحد الأقصى المسموح به هو 5 خطوات عزل فقط.");
+                return;
+            }
+
+            isolationCount++;
+            const container = document.getElementById('isolationContainer');
+            const row = document.createElement('div');
+            row.className = 'isolation-row';
+            row.innerHTML = `
+                <span>${isolationCount}</span>
+                <input type="text" placeholder="اكتب تفاصيل خطوة العزل رقم ${isolationCount}...">
+                <button type="button" class="btn btn-remove no-print" onclick="removeIsolationStep(this)" title="حذف الخطوة">✖</button>
+            `;
+            container.appendChild(row);
+            updateIsolationButton();
+        }
+
+        // دالة حذف خطوة عزل وإعادة الترقيم
+        function removeIsolationStep(btn) {
+            if (isClosed) return;
+            btn.parentElement.remove();
+            isolationCount--;
+            
+            const rows = document.querySelectorAll('#isolationContainer .isolation-row');
+            rows.forEach((row, index) => {
+                row.querySelector('span').textContent = index + 1;
+                row.querySelector('input').placeholder = `اكتب تفاصيل خطوة العزل رقم ${index + 1}...`;
+            });
+            updateIsolationButton();
+        }
+
+        function updateIsolationButton() {
+            const btn = document.getElementById('addIsolationBtn');
+            if (isolationCount >= maxIsolations) {
+                btn.style.display = 'none';
+            } else {
+                btn.style.display = 'inline-block';
+                btn.textContent = `+ إضافة خطوة عزل (${isolationCount}/5)`;
+            }
+        }
+
+        // 2. دالة تفعيل وإلغاء بند التمديد
+        function toggleExtension() {
+            if (isClosed) return;
+            isExtended = !isExtended;
+            
+            const extBody = document.getElementById('extensionBody');
+            const toggleBtn = document.getElementById('toggleExtBtn');
+            const inputs = extBody.querySelectorAll('input');
+            const badge = document.getElementById('woStatusBadge');
+
+            if (isExtended) {
+                extBody.classList.remove('disabled-section');
+                inputs.forEach(inp => inp.disabled = false);
+                toggleBtn.textContent = '❌ إلغاء التمديد';
+                toggleBtn.style.backgroundColor = '#fed7d7';
+                
+                // ضبط وقت التمديد الافتراضي ليكون نفس وقت النهاية إن وجد
+                const endVal = document.getElementById('endDate').value;
+                if (endVal && !document.getElementById('extDate').value) {
+                    document.getElementById('extDate').value = endVal;
+                }
+
+                badge.className = 'status-badge status-extended';
+                badge.textContent = 'الحالة: مفتوح (تم تفعيل التمديد)';
+            } else {
+                extBody.classList.add('disabled-section');
+                inputs.forEach(inp => {
+                    inp.disabled = true;
+                    inp.value = '';
+                });
+                toggleBtn.textContent = '🔓 تفعيل طلب التمديد';
+                toggleBtn.style.backgroundColor = '#ecc94b';
+
+                badge.className = 'status-badge status-open';
+                badge.textContent = 'الحالة: مفتوح (قيد التنفيذ)';
+            }
+        }
+
+        // 3. دالة إغلاق أمر الشغل نهائياً
+        function closeWorkOrder() {
+            if (isClosed) return;
+
+            const lotoChecked = document.getElementById('lotoCheck').checked;
+            const maintSign = document.getElementById('closeMaintSign').value.trim();
+            const opsSign = document.getElementById('closeOpsSign').value.trim();
+
+            if (!lotoChecked) {
+                alert("⚠️ تنبيه سلامة: يجب وضع علامة (✓) على إقرار إزالة أقفال وعلامات العزل (LOTO) قبل إغلاق أمر الشغل.");
+                return;
+            }
+            if (!maintSign || !opsSign) {
+                alert("⚠️ يرجى إدخال توقيع (اسم) كل من مهندس الصيانة ومدير التشغيل لإتمام عملية الإغلاق.");
+                return;
+            }
+
+            if (!confirm("هل أنت متأكد من إغلاق أمر الشغل نهائياً؟ لن تتمكن من تعديل البيانات بعد الإغلاق.")) {
+                return;
+            }
+
+            isClosed = true;
+
+            // قفل جميع الحقول والأزرار داخل النموذج
+            const form = document.getElementById('workOrderForm');
+            form.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+            form.querySelectorAll('.btn-add, .btn-remove, .btn-toggle').forEach(btn => btn.style.display = 'none');
+
+            // تحديث زر الإغلاق والشارة
+            const closeBtn = document.getElementById('closeWoBtn');
+            closeBtn.textContent = '✅ تم إغلاق أمر الشغل واعتماده';
+            closeBtn.style.backgroundColor = '#4a5568';
+            closeBtn.disabled = true;
+
+            const badge = document.getElementById('woStatusBadge');
+            badge.className = 'status-badge status-closed';
+            badge.textContent = 'الحالة: مُغلق ومُعتمد نهائياً';
+
+            // إظهار وقت الإغلاق الفعلي
+            const nowStr = new Date().toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+            const tsDiv = document.getElementById('closeTimestamp');
+            tsDiv.textContent = `تم الإغلاق الرسمي بتاريخ ووقت: ${nowStr}`;
+            tsDiv.style.display = 'block';
+        }
+
+        // تحديث رمز القسم بجانب الرقم التسلسلي
+        function updateDeptCode() {
+            const dept = document.getElementById('department').value;
+            const prefix = document.getElementById('woPrefix');
+            prefix.textContent = dept ? `2026 - ${dept} -` : `2026 -`;
+        }
+
+        // ضبط التاريخ والوقت الحالي افتراضياً عند فتح الصفحة
+        window.onload = function() {
+            setCurrentDateTime();
+        };
+
+        function setCurrentDateTime() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('startDate').value = now.toISOString().slice(0, 16);
+        }
+
+        // تصفير النموذج لفتح أمر شغل جديد مع زيادة الرقم التسلسلي
+        function resetForm() {
+            if (!confirm("هل تريد بدء أمر شغل جديد؟ سيتم مسح البيانات الحالية وزيادة الرقم التسلسلي.")) return;
+
+            isClosed = false;
+            isExtended = false;
+
+            // زيادة الرقم التسلسلي
+            const serialInput = document.getElementById('woSerial');
+            let currentNum = parseInt(serialInput.value, 10);
+            if (!isNaN(currentNum)) {
+                serialInput.value = String(currentNum + 1).padStart(4, '0');
+            }
+
+            // إعادة تفعيل كافة الحقول وتفريغها
+            const form = document.getElementById('workOrderForm');
+            form.querySelectorAll('input, select, textarea').forEach(el => {
+                if (el.id !== 'woSerial') {
+                    el.disabled = false;
+                    if (el.type === 'checkbox') el.checked = false;
+                    else el.value = '';
+                } else {
+                    el.disabled = false;
+                }
+            });
+
+            // إعادة خطوات العزل إلى خطوة واحدة
+            isolationCount = 1;
+            document.getElementById('isolationContainer').innerHTML = `
+                <div class="isolation-row">
+                    <span>1</span>
+                    <input type="text" placeholder="الخطوة الأولى (مثال: فصل القاطع الكهربائي الرئيسي ووضع قفل LOTO)...">
+                </div>
+            `;
+            updateIsolationButton();
+
+            // إعادة ضبط قسم التمديد
+            const extBody = document.getElementById('extensionBody');
+            extBody.classList.add('disabled-section');
+            extBody.querySelectorAll('input').forEach(inp => inp.disabled = true);
+            const toggleBtn = document.getElementById('toggleExtBtn');
+            toggleBtn.style.display = 'inline-block';
+            toggleBtn.textContent = '🔓 تفعيل طلب التمديد';
+            toggleBtn.style.backgroundColor = '#ecc94b';
+
+            // إعادة ضبط زر الإغلاق والشارة
+            const closeBtn = document.getElementById('closeWoBtn');
+            closeBtn.textContent = '🔒 اعتماد وإغلاق أمر الشغل نهائياً';
+            closeBtn.style.backgroundColor = 'var(--success-color)';
+            closeBtn.disabled = false;
+            document.getElementById('closeTimestamp').style.display = 'none';
+
+            const badge = document.getElementById('woStatusBadge');
+            badge.className = 'status-badge status-open';
+            badge.textContent = 'الحالة: مفتوح (قيد التنفيذ)';
+
+            updateDeptCode();
+            setCurrentDateTime();
+        }
+    </script>
+</body>
+</html>
